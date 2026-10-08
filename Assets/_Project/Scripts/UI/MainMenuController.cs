@@ -74,6 +74,16 @@ public class MainMenuController : MonoBehaviour
     public void QuitGame()
     {
         PlayButtonClickSound();
+        StartCoroutine(QuitGameWithDelay());
+    }
+
+    private IEnumerator QuitGameWithDelay()
+    {
+        if (buttonClickSound != null)
+        {
+            yield return new WaitForSecondsRealtime(buttonClickSound.length);
+        }
+
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
