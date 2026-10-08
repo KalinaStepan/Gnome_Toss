@@ -6,8 +6,10 @@ public class SettingsController : MonoBehaviour
 {
     [SerializeField] private Slider masterVolumeSlider;
     [SerializeField] private TMP_Text masterVolumeValue;
+    [SerializeField] private Toggle fullscreenToggle;
 
     private const string VolumeKey = "MasterVolume";
+    private const string FullscreenKey = "Fullscreen";
 
     private void Awake()
     {
@@ -17,7 +19,13 @@ public class SettingsController : MonoBehaviour
         masterVolumeSlider.SetValueWithoutNotify(volume);
         UpdateVolumeText(volume);
 
+        bool fullscreen = PlayerPrefs.GetInt(FullscreenKey, 1) == 1;
+
+        fullscreenToggle.SetIsOnWithoutNotify(fullscreen);
+        ApplyFullscreen(fullscreen);
+
         masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
+        fullscreenToggle.onValueChanged.AddListener(SetFullscreen);
     }
 
     public void SetMasterVolume(float volume)
@@ -32,6 +40,21 @@ public class SettingsController : MonoBehaviour
         masterVolumeValue.text = $"{Mathf.RoundToInt(volume * 100)} %";
     }
 
+    public void SetFullscreen(bool fullscreen)
+    {
+        ApplyFullscreen(fullscreen);
+        PlayerPrefs.SetInt(FullscreenKey, fullscreen ? 1 : 0);
+    }
+
+    private void ApplyFullscreen(bool fullscreen)
+    {
+#if !UNITY_EDITOR
+        Screen.fullScreenMode = fullscreen
+            ? FullScreenMode.FullScreenWindow
+            : FullScreenMode.Windowed;
+#endif
+    }
+
     public void SaveSettings()
     {
         PlayerPrefs.Save();
@@ -44,6 +67,14 @@ public class SettingsController : MonoBehaviour
 
     private void OnDestroy()
     {
-        masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
+        if (masterVolumeSlider != null)
+        {
+            masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
+        }
+
+        if (fullscreenToggle != null)
+        {
+            fullscreenToggle.onValueChanged.RemoveListener(SetFullscreen);
+        }
     }
 }

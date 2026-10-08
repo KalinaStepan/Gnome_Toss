@@ -1,9 +1,13 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 public class MainMenuController : MonoBehaviour
 {
     [SerializeField] private GameObject settingsPanel;
+    [SerializeField] private SettingsController settingsController;
 
     public void PlayGame()
     {
@@ -17,6 +21,7 @@ public class MainMenuController : MonoBehaviour
 
     public void CloseSettings()
     {
+        settingsController.SaveSettings();
         settingsPanel.SetActive(false);
     }
 
@@ -27,5 +32,19 @@ public class MainMenuController : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+    private void Update()
+    {
+        if (!settingsPanel.activeSelf)
+            return;
+
+#if ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+#else
+    if (Input.GetKeyDown(KeyCode.Escape))
+#endif
+        {
+            CloseSettings();
+        }
     }
 }
