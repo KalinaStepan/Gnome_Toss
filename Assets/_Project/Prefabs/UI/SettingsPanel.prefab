@@ -172,6 +172,7 @@ GameObject:
   - component: {fileID: 5636190634768111103}
   - component: {fileID: 7515166238063336673}
   - component: {fileID: 3399621171143346694}
+  - component: {fileID: 3873259839312824801}
   m_Layer: 5
   m_Name: SettingsPanel
   m_TagString: Untagged
@@ -242,6 +243,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3873259839312824801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 804879213725892616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb2fcfcefa6e433418856f5c8463a25e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingsController
+  masterVolumeSlider: {fileID: 1170074586607676521}
+  masterVolumeValue: {fileID: 4218298738713541852}
+  fullscreenToggle: {fileID: 6505423432003082080}
 --- !u!1 &1245080742507601603
 GameObject:
   m_ObjectHideFlags: 0

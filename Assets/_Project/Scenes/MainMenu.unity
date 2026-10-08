@@ -129,7 +129,6 @@ GameObject:
   m_Component:
   - component: {fileID: 282766577}
   - component: {fileID: 282766578}
-  - component: {fileID: 282766579}
   m_Layer: 0
   m_Name: MenuManager
   m_TagString: Untagged
@@ -165,21 +164,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
   settingsPanel: {fileID: 1518096334}
---- !u!114 &282766579
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 282766576}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb2fcfcefa6e433418856f5c8463a25e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SettingsController
-  masterVolumeSlider: {fileID: 1091262254}
-  masterVolumeValue: {fileID: 2117277394}
-  fullscreenToggle: {fileID: 1520027531}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -891,17 +875,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 922467139}
   m_CullTransparentMesh: 1
---- !u!114 &1091262254 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1170074586607676521, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
-  m_PrefabInstance: {fileID: 9158781799174920991}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
 --- !u!1 &1218063897
 GameObject:
   m_ObjectHideFlags: 0
@@ -1317,17 +1290,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5636190634768111103, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
   m_PrefabInstance: {fileID: 9158781799174920991}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1520027531 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6505423432003082080, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
-  m_PrefabInstance: {fileID: 9158781799174920991}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Toggle
 --- !u!1 &1650999138
 GameObject:
   m_ObjectHideFlags: 0
@@ -1849,17 +1811,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2068870557}
   m_CullTransparentMesh: 1
---- !u!114 &2117277394 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4218298738713541852, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
-  m_PrefabInstance: {fileID: 9158781799174920991}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &9158781799174920991
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1875,13 +1826,17 @@ PrefabInstance:
     - target: {fileID: 587317438004819089, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
       value: 
-      objectReference: {fileID: 282766579}
+      objectReference: {fileID: 0}
     - target: {fileID: 804879213725892616, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
       propertyPath: m_Name
       value: SettingsPanel
       objectReference: {fileID: 0}
     - target: {fileID: 804879213725892616, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
       propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3399621171143346694, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
+      propertyPath: m_RaycastTarget
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5074601743306791841, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
