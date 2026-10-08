@@ -69,6 +69,7 @@ public class PauseMenuController : MonoBehaviour
         settingsPanel.SetActive(false);
         pausePanel.SetActive(true);
     }
+
     public void ReturnToMainMenu()
     {
         SceneManager.LoadScene("MainMenu");
@@ -76,10 +77,10 @@ public class PauseMenuController : MonoBehaviour
 
     public void QuitGame()
     {
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
-        #else
-    Application.Quit();
-        #endif
+#else
+        Application.Quit();
+#endif
     }
 }

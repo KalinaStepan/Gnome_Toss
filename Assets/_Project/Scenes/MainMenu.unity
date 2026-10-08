@@ -164,6 +164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
   settingsPanel: {fileID: 1518096334}
+  settingsController: {fileID: 1518096336}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1290,6 +1291,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5636190634768111103, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
   m_PrefabInstance: {fileID: 9158781799174920991}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1518096336 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3873259839312824801, guid: 40d22b4aabe4e384bba41e3ca4e95e5b, type: 3}
+  m_PrefabInstance: {fileID: 9158781799174920991}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1518096334}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb2fcfcefa6e433418856f5c8463a25e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingsController
 --- !u!1 &1650999138
 GameObject:
   m_ObjectHideFlags: 0
