@@ -607,7 +607,6 @@ GameObject:
   - component: {fileID: 734212266}
   - component: {fileID: 734212265}
   - component: {fileID: 734212264}
-  - component: {fileID: 734212268}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -700,23 +699,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!114 &734212268
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 734212263}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e31814b6bc9be340b6f0b8d6e4a1c9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseMenuController
-  pausePanel: {fileID: 1559984081}
-  settingsPanel: {fileID: 1462903587}
-  settingsController: {fileID: 0}
-  audioSource: {fileID: 0}
-  buttonClickSound: {fileID: 0}
 --- !u!1 &975756965
 GameObject:
   m_ObjectHideFlags: 0
