@@ -255,6 +255,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb2fcfcefa6e433418856f5c8463a25e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SettingsController
+  audioMixer: {fileID: 24100000, guid: f4c510986d87b5f4ab2e19d703c06cb2, type: 2}
   masterVolumeSlider: {fileID: 1170074586607676521}
   masterVolumeValue: {fileID: 4218298738713541852}
   fullscreenToggle: {fileID: 6505423432003082080}

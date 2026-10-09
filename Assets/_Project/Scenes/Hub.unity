@@ -1776,7 +1776,7 @@ MonoBehaviour:
   pausePanel: {fileID: 1559984081}
   settingsPanel: {fileID: 1462903587}
   settingsController: {fileID: 1472795762}
-  audioSource: {fileID: 1912147483}
+  effectsSource: {fileID: 1912147483}
   buttonClickSound: {fileID: 8300000, guid: a4dbff5f0631d824c98fea35f8c01d6a, type: 3}
 --- !u!4 &1912147482
 Transform:
@@ -1802,10 +1802,10 @@ AudioSource:
   m_GameObject: {fileID: 1912147480}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 4302100991781302420, guid: f4c510986d87b5f4ab2e19d703c06cb2, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0

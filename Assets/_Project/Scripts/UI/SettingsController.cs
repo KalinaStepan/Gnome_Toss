@@ -1,9 +1,11 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Audio;
 
 public class SettingsController : MonoBehaviour
 {
+    [SerializeField] private AudioMixer audioMixer;
     [SerializeField] private Slider masterVolumeSlider;
     [SerializeField] private TMP_Text masterVolumeValue;
     [SerializeField] private Toggle fullscreenToggle;
@@ -11,11 +13,29 @@ public class SettingsController : MonoBehaviour
     private const string VolumeKey = "MasterVolume";
     private const string FullscreenKey = "Fullscreen";
 
+    private const string MasterVolumeParameter = "MasterVolume";
+    private const string MusicVolumeParameter = "MusicVolume";
+    private const string EffectsVolumeParameter = "EffectsVolume";
+
+    private static float SliderToDecibels(float value)
+    {
+        if (value <= 0f)
+        {
+            return -80f;
+        }
+
+        return Mathf.Log10(value) * 20f;
+    }
+
     private void Awake()
     {
         float volume = PlayerPrefs.GetFloat(VolumeKey, 1f);
 
-        AudioListener.volume = volume;
+        audioMixer.SetFloat(
+            MasterVolumeParameter,
+            SliderToDecibels(volume)
+        );
+
         masterVolumeSlider.SetValueWithoutNotify(volume);
         UpdateVolumeText(volume);
 
@@ -30,7 +50,11 @@ public class SettingsController : MonoBehaviour
 
     public void SetMasterVolume(float volume)
     {
-        AudioListener.volume = volume;
+        audioMixer.SetFloat(
+            MasterVolumeParameter,
+            SliderToDecibels(volume)
+        );
+
         PlayerPrefs.SetFloat(VolumeKey, volume);
         UpdateVolumeText(volume);
     }
