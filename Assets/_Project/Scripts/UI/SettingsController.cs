@@ -1,90 +1,126 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.Audio;
 
 public class SettingsController : MonoBehaviour
 {
-    [SerializeField] private AudioMixer audioMixer;
     [SerializeField] private Slider masterVolumeSlider;
     [SerializeField] private TMP_Text masterVolumeValue;
+
+    [SerializeField] private Slider musicVolumeSlider;
+    [SerializeField] private TMP_Text musicVolumeValue;
+
+    [SerializeField] private Slider effectsVolumeSlider;
+    [SerializeField] private TMP_Text effectsVolumeValue;
+
     [SerializeField] private Toggle fullscreenToggle;
 
-    private const string VolumeKey = "MasterVolume";
-    private const string FullscreenKey = "Fullscreen";
-
-    private const string MasterVolumeParameter = "MasterVolume";
-    private const string MusicVolumeParameter = "MusicVolume";
-    private const string EffectsVolumeParameter = "EffectsVolume";
-
-    private static float SliderToDecibels(float value)
-    {
-        if (value <= 0f)
-        {
-            return -80f;
-        }
-
-        return Mathf.Log10(value) * 20f;
-    }
+    private SettingsManager settings;
 
     private void Awake()
     {
-        float volume = PlayerPrefs.GetFloat(VolumeKey, 1f);
-
-        audioMixer.SetFloat(
-            MasterVolumeParameter,
-            SliderToDecibels(volume)
-        );
-
-        masterVolumeSlider.SetValueWithoutNotify(volume);
-        UpdateVolumeText(volume);
-
-        bool fullscreen = PlayerPrefs.GetInt(FullscreenKey, 1) == 1;
-
-        fullscreenToggle.SetIsOnWithoutNotify(fullscreen);
-        ApplyFullscreen(fullscreen);
-
         masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
+        musicVolumeSlider.onValueChanged.AddListener(SetMusicVolume);
+        effectsVolumeSlider.onValueChanged.AddListener(SetEffectsVolume);
         fullscreenToggle.onValueChanged.AddListener(SetFullscreen);
+    }
+
+    private void OnEnable()
+    {
+        settings = SettingsManager.Instance;
+
+        if (settings != null)
+        {
+            RefreshUI();
+        }
+    }
+
+    private void Start()
+    {
+        settings = SettingsManager.Instance;
+
+        if (settings == null)
+        {
+            Debug.LogError(
+                "Ve scéně chybí aktivní SettingsManager.",
+                this
+            );
+            return;
+        }
+
+        RefreshUI();
+    }
+
+    private void RefreshUI()
+    {
+        masterVolumeSlider.SetValueWithoutNotify(settings.MasterVolume);
+        musicVolumeSlider.SetValueWithoutNotify(settings.MusicVolume);
+        effectsVolumeSlider.SetValueWithoutNotify(settings.EffectsVolume);
+
+        UpdateVolumeText(masterVolumeValue, settings.MasterVolume);
+        UpdateVolumeText(musicVolumeValue, settings.MusicVolume);
+        UpdateVolumeText(effectsVolumeValue, settings.EffectsVolume);
+
+        fullscreenToggle.SetIsOnWithoutNotify(settings.Fullscreen);
+    }
+
+    private static void UpdateVolumeText(TMP_Text text, float volume)
+    {
+        text.text = $"{Mathf.RoundToInt(volume * 100)} %";
     }
 
     public void SetMasterVolume(float volume)
     {
-        audioMixer.SetFloat(
-            MasterVolumeParameter,
-            SliderToDecibels(volume)
-        );
+        if (settings == null)
+        {
+            return;
+        }
 
-        PlayerPrefs.SetFloat(VolumeKey, volume);
-        UpdateVolumeText(volume);
+        settings.SetMasterVolume(volume);
+        UpdateVolumeText(masterVolumeValue, settings.MasterVolume);
     }
 
-    private void UpdateVolumeText(float volume)
+    public void SetMusicVolume(float volume)
     {
-        masterVolumeValue.text = $"{Mathf.RoundToInt(volume * 100)} %";
+        if (settings == null)
+        {
+            return;
+        }
+
+        settings.SetMusicVolume(volume);
+        UpdateVolumeText(musicVolumeValue, settings.MusicVolume);
+    }
+
+    public void SetEffectsVolume(float volume)
+    {
+        if (settings == null)
+        {
+            return;
+        }
+
+        settings.SetEffectsVolume(volume);
+        UpdateVolumeText(effectsVolumeValue, settings.EffectsVolume);
     }
 
     public void SetFullscreen(bool fullscreen)
     {
-        ApplyFullscreen(fullscreen);
-        PlayerPrefs.SetInt(FullscreenKey, fullscreen ? 1 : 0);
-    }
+        if (settings == null)
+        {
+            return;
+        }
 
-    private void ApplyFullscreen(bool fullscreen)
-    {
-#if !UNITY_EDITOR
-        Screen.fullScreenMode = fullscreen
-            ? FullScreenMode.FullScreenWindow
-            : FullScreenMode.Windowed;
-#endif
+        settings.SetFullscreen(fullscreen);
     }
 
     public void SaveSettings()
     {
-        PlayerPrefs.Save();
+        if (settings != null)
+        {
+            settings.SaveSettings();
+        }
     }
 
-    private void OnApplicationQuit()
+    private void OnDisable()
     {
         SaveSettings();
     }
@@ -94,6 +130,16 @@ public class SettingsController : MonoBehaviour
         if (masterVolumeSlider != null)
         {
             masterVolumeSlider.onValueChanged.RemoveListener(SetMasterVolume);
+        }
+
+        if (musicVolumeSlider != null)
+        {
+            musicVolumeSlider.onValueChanged.RemoveListener(SetMusicVolume);
+        }
+
+        if (effectsVolumeSlider != null)
+        {
+            effectsVolumeSlider.onValueChanged.RemoveListener(SetEffectsVolume);
         }
 
         if (fullscreenToggle != null)
