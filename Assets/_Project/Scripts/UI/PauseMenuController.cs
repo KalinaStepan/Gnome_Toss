@@ -13,7 +13,7 @@ public class PauseMenuController : MonoBehaviour
     [SerializeField] private SettingsController settingsController;
 
     [Header("Audio Settings")]
-    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioSource effectsSource;
     [SerializeField] private AudioClip buttonClickSound;
 
     private bool isPaused = false;
@@ -49,9 +49,9 @@ public class PauseMenuController : MonoBehaviour
 
     private void PlayButtonClickSound()
     {
-        if (audioSource != null && buttonClickSound != null)
+        if (effectsSource != null && buttonClickSound != null)
         {
-            audioSource.PlayOneShot(buttonClickSound);
+            effectsSource.PlayOneShot(buttonClickSound);
         }
     }
 
@@ -99,6 +99,7 @@ public class PauseMenuController : MonoBehaviour
         {
             yield return new WaitForSecondsRealtime(buttonClickSound.length);
         }
+
         SceneManager.LoadScene(sceneName);
     }
 
