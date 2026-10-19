@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,6 +11,10 @@ public class PauseMenuController : MonoBehaviour
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private SettingsController settingsController;
+
+    [Header("Audio Settings")]
+    [SerializeField] private AudioSource effectsSource;
+    [SerializeField] private AudioClip buttonClickSound;
 
     private bool isPaused = false;
 
@@ -42,8 +47,17 @@ public class PauseMenuController : MonoBehaviour
         }
     }
 
+    private void PlayButtonClickSound()
+    {
+        if (effectsSource != null && buttonClickSound != null)
+        {
+            effectsSource.PlayOneShot(buttonClickSound);
+        }
+    }
+
     public void Pause()
     {
+        PlayButtonClickSound();
         pausePanel.SetActive(true);
         settingsPanel.SetActive(false);
         isPaused = true;
@@ -51,6 +65,7 @@ public class PauseMenuController : MonoBehaviour
 
     public void Resume()
     {
+        PlayButtonClickSound();
         pausePanel.SetActive(false);
         settingsPanel.SetActive(false);
         isPaused = false;
@@ -58,12 +73,14 @@ public class PauseMenuController : MonoBehaviour
 
     public void OpenSettings()
     {
+        PlayButtonClickSound();
         pausePanel.SetActive(false);
         settingsPanel.SetActive(true);
     }
 
     public void CloseSettings()
     {
+        PlayButtonClickSound();
         settingsController.SaveSettings();
 
         settingsPanel.SetActive(false);
@@ -72,11 +89,34 @@ public class PauseMenuController : MonoBehaviour
 
     public void ReturnToMainMenu()
     {
-        SceneManager.LoadScene("MainMenu");
+        PlayButtonClickSound();
+        StartCoroutine(LoadSceneWithDelay("MainMenu"));
+    }
+
+    private IEnumerator LoadSceneWithDelay(string sceneName)
+    {
+        if (buttonClickSound != null)
+        {
+            yield return new WaitForSecondsRealtime(buttonClickSound.length);
+        }
+
+        SceneManager.LoadScene(sceneName);
     }
 
     public void QuitGame()
     {
+        PlayButtonClickSound();
+        StartCoroutine(QuitGameWithDelay());
+    }
+
+    private IEnumerator QuitGameWithDelay()
+    {
+        if (buttonClickSound != null)
+        {
+            // Počká na dohrání zvuku i při pauznuté hře
+            yield return new WaitForSecondsRealtime(buttonClickSound.length);
+        }
+
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
