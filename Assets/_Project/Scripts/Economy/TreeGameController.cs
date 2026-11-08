@@ -57,9 +57,26 @@ public class TreeGameController : MonoBehaviour
             grade = "MISS";
             reward = 0;
         }
+        reward = TossUpgrades.GetThrowReward(reward, GameManager.Instance.ThrowPowerLevel);
+        if (reward > 0 && GameManager.Instance.HasCriticalUpgrade &&
+            UnityEngine.Random.value < TossUpgrades.CriticalChance)
+        {
+            reward *= 2;
+            grade += " CRITICAL";
+        }
         GameManager.Instance.AddCoins(reward);
         Debug.Log($"{grade}! + {reward} mincí");
         cooldownRemaining = cooldown;
         throwButton.interactable = false;
+    }
+
+    public void BuyThrowPower()
+    {
+        GameManager.Instance?.BuyThrowPower();
+    }
+
+    public void BuyCritical()
+    {
+        GameManager.Instance?.BuyCritical();
     }
 }

@@ -6,6 +6,17 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private GameData data = new GameData();
     public int Coins => data.coins;
+    public int ThrowPowerLevel => data.throwPowerLevel;
+    // Zavolání nakupního tlačítka
+    public void BuyThrowPower()
+    {
+        if (!TossUpgrades.TryBuyThrowPower(data))
+        {
+            Debug.Log($"Na upgrade potřebuješ {TossUpgrades.ThrowPowerCost} mincí.");
+            return;
+        }
+        Debug.Log($"Síla hodu: úroveň {ThrowPowerLevel}. Zbývá {Coins} mincí.");
+    }
     // Spuštění správce
     private void Awake()
     {
@@ -36,5 +47,21 @@ public class GameManager : MonoBehaviour
         {
             Instance = null;
         }
+    }
+
+    public bool HasCriticalUpgrade => data.luckLevel > 0;
+    public void BuyCritical()
+    {
+        if (HasCriticalUpgrade)
+        {
+            Debug.Log("Kritický hod už je odemčený.");
+            return;
+        }
+        if (!TossUpgrades.TryBuyCritical(data))
+        {
+            Debug.Log($"Na kritický hod potřebuješ {TossUpgrades.CriticalCost} mincí.");
+            return;
+        }
+        Debug.Log($"Kritický hod odemčen. Zbývá {Coins} mincí.");
     }
 }
