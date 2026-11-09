@@ -7,6 +7,15 @@ public class GameData
 
     //postup
     public int day = 1;
+    public int campaignVersion;
+    public double campaignElapsed;
+    public CampaignState campaignState;
+    public int campaignWavesStarted;
+    public float fortressHealth = -1;
+    public float wallHealth = -1;
+    public FortressBattleSnapshot fortressBattle;
+    public float treeCooldownRemaining;
+    public float treeProgress;
 
 
     //vylepšení gnoma
@@ -16,7 +25,17 @@ public class GameData
 
 
     //pevnost
+    public int fortressTierVersion;
+    public int wallsTier = 1;
+    public int fortressTier = 1;
+    public int trainingGroundsTier = 1;
+    public int archerCount = 2;
+    // Legacy fields retained only for save migration.
     public int fortressLevel = 1;
+    public int fortressDamageLevel = 1;
+    public int fortressSpeedLevel = 1;
+    public int fortressArmorLevel = 1;
+    public int fortressWavesCompleted = 0;
 
 
     //důl

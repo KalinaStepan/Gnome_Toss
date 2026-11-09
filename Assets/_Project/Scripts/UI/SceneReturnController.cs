@@ -11,6 +11,11 @@ public class SceneReturnController : MonoBehaviour
 
     private bool isTransitioning = false;
 
+    public void PlayButtonClickSound()
+    {
+        if (effectsSource != null && buttonClickSound != null) effectsSource.PlayOneShot(buttonClickSound);
+    }
+
     public void ReturnToHub()
     {
         if (isTransitioning)
