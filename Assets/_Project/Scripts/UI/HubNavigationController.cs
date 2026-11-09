@@ -11,6 +11,13 @@ public class HubNavigationController : MonoBehaviour
 
     private bool isTransitioning = false;
 
+    private void Awake() { GameManager.EnsureInstance(); }
+
+    public void PlayButtonClickSound()
+    {
+        if (effectsSource != null && buttonClickSound != null) effectsSource.PlayOneShot(buttonClickSound);
+    }
+
     public void OpenTree()
     {
         OpenScene("Tree");

@@ -17,6 +17,7 @@ public class PauseMenuController : MonoBehaviour
     [SerializeField] private AudioClip buttonClickSound;
 
     private bool isPaused = false;
+    private float previousTimeScale = 1f;
 
     private void Start()
     {
@@ -57,6 +58,8 @@ public class PauseMenuController : MonoBehaviour
 
     public void Pause()
     {
+        if (!isPaused) previousTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
         PlayButtonClickSound();
         pausePanel.SetActive(true);
         settingsPanel.SetActive(false);
@@ -65,6 +68,7 @@ public class PauseMenuController : MonoBehaviour
 
     public void Resume()
     {
+        if (isPaused) Time.timeScale = previousTimeScale;
         PlayButtonClickSound();
         pausePanel.SetActive(false);
         settingsPanel.SetActive(false);
@@ -73,6 +77,9 @@ public class PauseMenuController : MonoBehaviour
 
     public void OpenSettings()
     {
+        if (!isPaused) previousTimeScale = Time.timeScale;
+        isPaused = true;
+        Time.timeScale = 0f;
         PlayButtonClickSound();
         pausePanel.SetActive(false);
         settingsPanel.SetActive(true);
@@ -100,6 +107,7 @@ public class PauseMenuController : MonoBehaviour
             yield return new WaitForSecondsRealtime(buttonClickSound.length);
         }
 
+        Time.timeScale = previousTimeScale;
         SceneManager.LoadScene(sceneName);
     }
 
@@ -107,6 +115,11 @@ public class PauseMenuController : MonoBehaviour
     {
         PlayButtonClickSound();
         StartCoroutine(QuitGameWithDelay());
+    }
+
+    private void OnDestroy()
+    {
+        if (isPaused) Time.timeScale = previousTimeScale;
     }
 
     private IEnumerator QuitGameWithDelay()
