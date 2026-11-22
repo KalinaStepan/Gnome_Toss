@@ -43,6 +43,8 @@ public class GameData
 
     //důl
     public int mineEmployees = 0;
+    public double mineProgressSeconds = 0;
+    public long mineLastUpdateUnix = 0;
 
 
     //save & afk příjem

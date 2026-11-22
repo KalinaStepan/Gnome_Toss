@@ -35,6 +35,7 @@ public class GameManager : MonoBehaviour
         data.coins = Mathf.Max(0, data.coins);
         data.fortressWavesCompleted = Mathf.Clamp(data.fortressWavesCompleted, 0, FortressRules.MaxWave);
         BindCampaign();
+        ApplyOfflineMineIncome();
         SceneManager.activeSceneChanged += OnSceneChanged;
     }
 
@@ -133,6 +134,80 @@ public class GameManager : MonoBehaviour
         Commit();
         return true;
     }
+
+    //DŮL
+    public int MineEmployees => data.mineEmployees;
+    public int MineHireCost => MineRules.GetHireCost(data.mineEmployees);
+    public int MineTickIncome => data.mineEmployees * MineRules.CoinsPerEmployee;
+
+    public bool CanHireMiner => Run.State == CampaignState.Active
+        && Time.timeScale > 0
+        && data.mineEmployees < MineRules.MaxEmployees
+        && data.coins >= MineHireCost;
+
+    public bool TryHireMiner()
+    {
+        if (!CanHireMiner) return false;
+
+        data.coins -= MineHireCost;
+
+        if (data.mineEmployees == 0)
+            data.mineProgressSeconds = 0;
+
+        data.mineEmployees++;
+        Commit();
+        return true;
+    }
+
+    //PŘÍJEM
+    private void AdvanceMine(double seconds)
+    {
+        if (seconds <= 0 || data.mineEmployees <= 0
+            || Run.State != CampaignState.Active)
+            return;
+
+        data.mineProgressSeconds += seconds;
+
+        long ticks = (long)Math.Floor(
+            data.mineProgressSeconds / MineRules.IncomeInterval);
+
+        if (ticks <= 0) return;
+
+        data.mineProgressSeconds %= MineRules.IncomeInterval;
+
+        long income = ticks * MineTickIncome;
+        data.coins = (int)Math.Min(int.MaxValue, (long)data.coins + income);
+        Commit();
+    }
+
+    //OFFLINE PŘÍJEM
+    public int LastOfflineMineIncome { get; private set; }
+
+    private void ApplyOfflineMineIncome()
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long previous = data.mineLastUpdateUnix > 0
+            ? data.mineLastUpdateUnix
+            : data.lastSaveUnix;
+
+        LastOfflineMineIncome = 0;
+
+        if (previous > 0 && previous < now
+            && data.mineEmployees > 0
+            && Run.State == CampaignState.Active)
+        {
+            double seconds = Math.Min(
+                now - previous, MineRules.OfflineCapHours * 3600L);
+
+            int coinsBefore = data.coins;
+            AdvanceMine(seconds);
+            LastOfflineMineIncome = data.coins - coinsBefore;
+        }
+
+        data.mineLastUpdateUnix = Math.Max(data.mineLastUpdateUnix, now);
+        Save();
+    }
+
     private void BindCampaign()
     {
         if (Run != null) Run.Changed -= Commit;
@@ -142,13 +217,28 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         string scene = SceneManager.GetActiveScene().name;
-        if (applicationPaused || (scene != "Hub" && scene != "Tree" && scene != "Fortress") || Run.State != CampaignState.Active) return;
+
+        if (applicationPaused
+            || (scene != "Hub" && scene != "Tree" && scene != "Fortress")
+            || Run.State != CampaignState.Active)
+            return;
+
         float dt = Time.deltaTime;
-        data.treeCooldownRemaining = Mathf.Max(0, data.treeCooldownRemaining - dt);
+
+        data.treeCooldownRemaining = Mathf.Max(
+            0, data.treeCooldownRemaining - dt);
+
         data.treeProgress = (data.treeProgress + dt) % 2f;
+
         Run.Advance(dt);
+        AdvanceMine(dt);
+
         saveTimer += dt;
-        if (saveTimer >= 10) { saveTimer = 0; Save(); }
+        if (saveTimer >= 10)
+        {
+            saveTimer = 0;
+            Save();
+        }
     }
     public int TryTreeThrow()
     {
@@ -203,12 +293,26 @@ public class GameManager : MonoBehaviour
     public void Save()
     {
         Run?.Capture();
-        data.lastSaveUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        data.lastSaveUnix = now;
+        data.mineLastUpdateUnix = Math.Max(data.mineLastUpdateUnix, now);
+
         PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
         PlayerPrefs.Save();
     }
     private void OnSceneChanged(Scene before, Scene after) { Save(); }
-    private void OnApplicationPause(bool paused) { applicationPaused = paused; if (paused && Instance == this) Save(); }
+    private void OnApplicationPause(bool paused)
+    {
+        if (Instance != this) return;
+
+        applicationPaused = paused;
+
+        if (paused)
+            Save();
+        else if (Run != null)
+            ApplyOfflineMineIncome();
+    }
     private void OnApplicationQuit() { if (Instance == this) Save(); }
     private void OnDestroy()
     {
