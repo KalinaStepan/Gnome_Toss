@@ -92,6 +92,47 @@ public class GameManager : MonoBehaviour
         Commit();
         return true;
     }
+
+    //VÝZVA
+    public const int PerfectChallengeGoal = 20;
+    public const int PerfectChallengeReward = 50;
+    public int PerfectHits => data.perfectHits;
+    public bool PerfectChallengeCompleted => data.perfectChallengeCompleted;
+    public int LastChallengeBonus { get; private set; }
+
+    //UPGRADY HÁZENÍ
+    public int ThrowPowerLevel => data.throwPowerLevel;
+    public bool HasCriticalUpgrade => data.luckLevel > 0;
+    //Výsledek posledního hodu pro text na obrazovce.
+    public string LastThrowGrade { get; private set; } = "";
+    public bool TryBuyThrowPower()
+    {
+        //Nakupovat lze jen během aktivní a nepozastavené hry.
+        if (Run.State != CampaignState.Active || Time.timeScale <= 0)
+        {
+            return false;
+        }
+        if (!TossUpgrades.TryBuyPower(data))
+        {
+            return false;
+        }
+        Commit();
+        return true;
+    }
+
+    public bool TryBuyCritical()
+    {
+        if (Run.State != CampaignState.Active || Time.timeScale <= 0)
+        {
+            return false;
+        }
+        if (!TossUpgrades.TryBuyCritical(data))
+        {
+            return false;
+        }
+        Commit();
+        return true;
+    }
     private void BindCampaign()
     {
         if (Run != null) Run.Changed -= Commit;
@@ -111,10 +152,42 @@ public class GameManager : MonoBehaviour
     }
     public int TryTreeThrow()
     {
-        if (!CanThrow || SceneManager.GetActiveScene().name != "Tree") return -1;
-        int reward = CampaignRules.ThrowReward(TreeTiming);
+        if (!CanThrow || SceneManager.GetActiveScene().name != "Tree")
+            return -1;
+
+        LastChallengeBonus = 0;
+        int baseReward = CampaignRules.ThrowReward(TreeTiming);
+
+        LastThrowGrade = baseReward == 10
+            ? "PERFECT"
+            : baseReward == 5 ? "GOOD" : "MISS";
+
+        //ODMĚNA
+        int reward = TossUpgrades.GetReward(baseReward, data.throwPowerLevel);
+        if (reward > 0 && HasCriticalUpgrade &&
+            UnityEngine.Random.value < TossUpgrades.CriticalChance)
+        {
+            reward *= 2;
+            LastThrowGrade += " CRITICAL";
+        }
+
+        //VÝZVA
+        if (baseReward == 10 && !data.perfectChallengeCompleted)
+        {
+            data.perfectHits = Mathf.Min(
+                PerfectChallengeGoal, data.perfectHits + 1);
+
+            if (data.perfectHits >= PerfectChallengeGoal)
+            {
+                data.perfectChallengeCompleted = true;
+                LastChallengeBonus = PerfectChallengeReward;
+            }
+        }
+
+        //ULOŽENÍ
         data.treeCooldownRemaining = CampaignRules.ThrowCooldown;
-        data.coins = (int)Math.Min(int.MaxValue, (long)data.coins + reward);
+        data.coins = (int)Math.Min(
+            int.MaxValue, (long)data.coins + reward + LastChallengeBonus);
         Commit();
         return reward;
     }

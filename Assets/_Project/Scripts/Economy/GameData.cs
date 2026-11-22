@@ -23,6 +23,9 @@ public class GameData
     public int throwPowerLevel = 1;
     public int luckLevel = 0;
 
+    //VÝZVA
+    public int perfectHits = 0;
+    public bool perfectChallengeCompleted = false;
 
     //pevnost
     public int fortressTierVersion;
