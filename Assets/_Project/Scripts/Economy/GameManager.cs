@@ -35,6 +35,7 @@ public class GameManager : MonoBehaviour
         data.coins = Mathf.Max(0, data.coins);
         data.fortressWavesCompleted = Mathf.Clamp(data.fortressWavesCompleted, 0, FortressRules.MaxWave);
         BindCampaign();
+        ApplyOfflineMineIncome();
         SceneManager.activeSceneChanged += OnSceneChanged;
     }
 
@@ -92,6 +93,121 @@ public class GameManager : MonoBehaviour
         Commit();
         return true;
     }
+
+    //VÝZVA
+    public const int PerfectChallengeGoal = 20;
+    public const int PerfectChallengeReward = 50;
+    public int PerfectHits => data.perfectHits;
+    public bool PerfectChallengeCompleted => data.perfectChallengeCompleted;
+    public int LastChallengeBonus { get; private set; }
+
+    //UPGRADY HÁZENÍ
+    public int ThrowPowerLevel => data.throwPowerLevel;
+    public bool HasCriticalUpgrade => data.luckLevel > 0;
+    //Výsledek posledního hodu pro text na obrazovce.
+    public string LastThrowGrade { get; private set; } = "";
+    public bool TryBuyThrowPower()
+    {
+        //Nakupovat lze jen během aktivní a nepozastavené hry.
+        if (Run.State != CampaignState.Active || Time.timeScale <= 0)
+        {
+            return false;
+        }
+        if (!TossUpgrades.TryBuyPower(data))
+        {
+            return false;
+        }
+        Commit();
+        return true;
+    }
+
+    public bool TryBuyCritical()
+    {
+        if (Run.State != CampaignState.Active || Time.timeScale <= 0)
+        {
+            return false;
+        }
+        if (!TossUpgrades.TryBuyCritical(data))
+        {
+            return false;
+        }
+        Commit();
+        return true;
+    }
+
+    //DŮL
+    public int MineEmployees => data.mineEmployees;
+    public int MineHireCost => MineRules.GetHireCost(data.mineEmployees);
+    public int MineTickIncome => data.mineEmployees * MineRules.CoinsPerEmployee;
+
+    public bool CanHireMiner => Run.State == CampaignState.Active
+        && Time.timeScale > 0
+        && data.mineEmployees < MineRules.MaxEmployees
+        && data.coins >= MineHireCost;
+
+    public bool TryHireMiner()
+    {
+        if (!CanHireMiner) return false;
+
+        data.coins -= MineHireCost;
+
+        if (data.mineEmployees == 0)
+            data.mineProgressSeconds = 0;
+
+        data.mineEmployees++;
+        Commit();
+        return true;
+    }
+
+    //PŘÍJEM
+    private void AdvanceMine(double seconds)
+    {
+        if (seconds <= 0 || data.mineEmployees <= 0
+            || Run.State != CampaignState.Active)
+            return;
+
+        data.mineProgressSeconds += seconds;
+
+        long ticks = (long)Math.Floor(
+            data.mineProgressSeconds / MineRules.IncomeInterval);
+
+        if (ticks <= 0) return;
+
+        data.mineProgressSeconds %= MineRules.IncomeInterval;
+
+        long income = ticks * MineTickIncome;
+        data.coins = (int)Math.Min(int.MaxValue, (long)data.coins + income);
+        Commit();
+    }
+
+    //OFFLINE PŘÍJEM
+    public int LastOfflineMineIncome { get; private set; }
+
+    private void ApplyOfflineMineIncome()
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long previous = data.mineLastUpdateUnix > 0
+            ? data.mineLastUpdateUnix
+            : data.lastSaveUnix;
+
+        LastOfflineMineIncome = 0;
+
+        if (previous > 0 && previous < now
+            && data.mineEmployees > 0
+            && Run.State == CampaignState.Active)
+        {
+            double seconds = Math.Min(
+                now - previous, MineRules.OfflineCapHours * 3600L);
+
+            int coinsBefore = data.coins;
+            AdvanceMine(seconds);
+            LastOfflineMineIncome = data.coins - coinsBefore;
+        }
+
+        data.mineLastUpdateUnix = Math.Max(data.mineLastUpdateUnix, now);
+        Save();
+    }
+
     private void BindCampaign()
     {
         if (Run != null) Run.Changed -= Commit;
@@ -101,20 +217,67 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         string scene = SceneManager.GetActiveScene().name;
-        if (applicationPaused || (scene != "Hub" && scene != "Tree" && scene != "Fortress") || Run.State != CampaignState.Active) return;
+
+        if (applicationPaused
+            || (scene != "Hub" && scene != "Tree" && scene != "Fortress")
+            || Run.State != CampaignState.Active)
+            return;
+
         float dt = Time.deltaTime;
-        data.treeCooldownRemaining = Mathf.Max(0, data.treeCooldownRemaining - dt);
+
+        data.treeCooldownRemaining = Mathf.Max(
+            0, data.treeCooldownRemaining - dt);
+
         data.treeProgress = (data.treeProgress + dt) % 2f;
+
         Run.Advance(dt);
+        AdvanceMine(dt);
+
         saveTimer += dt;
-        if (saveTimer >= 10) { saveTimer = 0; Save(); }
+        if (saveTimer >= 10)
+        {
+            saveTimer = 0;
+            Save();
+        }
     }
     public int TryTreeThrow()
     {
-        if (!CanThrow || SceneManager.GetActiveScene().name != "Tree") return -1;
-        int reward = CampaignRules.ThrowReward(TreeTiming);
+        if (!CanThrow || SceneManager.GetActiveScene().name != "Tree")
+            return -1;
+
+        LastChallengeBonus = 0;
+        int baseReward = CampaignRules.ThrowReward(TreeTiming);
+
+        LastThrowGrade = baseReward == 10
+            ? "PERFECT"
+            : baseReward == 5 ? "GOOD" : "MISS";
+
+        //ODMĚNA
+        int reward = TossUpgrades.GetReward(baseReward, data.throwPowerLevel);
+        if (reward > 0 && HasCriticalUpgrade &&
+            UnityEngine.Random.value < TossUpgrades.CriticalChance)
+        {
+            reward *= 2;
+            LastThrowGrade += " CRITICAL";
+        }
+
+        //VÝZVA
+        if (baseReward == 10 && !data.perfectChallengeCompleted)
+        {
+            data.perfectHits = Mathf.Min(
+                PerfectChallengeGoal, data.perfectHits + 1);
+
+            if (data.perfectHits >= PerfectChallengeGoal)
+            {
+                data.perfectChallengeCompleted = true;
+                LastChallengeBonus = PerfectChallengeReward;
+            }
+        }
+
+        //ULOŽENÍ
         data.treeCooldownRemaining = CampaignRules.ThrowCooldown;
-        data.coins = (int)Math.Min(int.MaxValue, (long)data.coins + reward);
+        data.coins = (int)Math.Min(
+            int.MaxValue, (long)data.coins + reward + LastChallengeBonus);
         Commit();
         return reward;
     }
@@ -130,12 +293,26 @@ public class GameManager : MonoBehaviour
     public void Save()
     {
         Run?.Capture();
-        data.lastSaveUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        data.lastSaveUnix = now;
+        data.mineLastUpdateUnix = Math.Max(data.mineLastUpdateUnix, now);
+
         PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
         PlayerPrefs.Save();
     }
     private void OnSceneChanged(Scene before, Scene after) { Save(); }
-    private void OnApplicationPause(bool paused) { applicationPaused = paused; if (paused && Instance == this) Save(); }
+    private void OnApplicationPause(bool paused)
+    {
+        if (Instance != this) return;
+
+        applicationPaused = paused;
+
+        if (paused)
+            Save();
+        else if (Run != null)
+            ApplyOfflineMineIncome();
+    }
     private void OnApplicationQuit() { if (Instance == this) Save(); }
     private void OnDestroy()
     {

@@ -23,6 +23,9 @@ public class GameData
     public int throwPowerLevel = 1;
     public int luckLevel = 0;
 
+    //VÝZVA
+    public int perfectHits = 0;
+    public bool perfectChallengeCompleted = false;
 
     //pevnost
     public int fortressTierVersion;
@@ -40,6 +43,8 @@ public class GameData
 
     //důl
     public int mineEmployees = 0;
+    public double mineProgressSeconds = 0;
+    public long mineLastUpdateUnix = 0;
 
 
     //save & afk příjem
