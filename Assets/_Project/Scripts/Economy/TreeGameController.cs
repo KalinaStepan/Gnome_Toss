@@ -10,6 +10,7 @@ public class TreeGameController : MonoBehaviour
     [SerializeField] private TMP_Text resultText;
     [SerializeField] private Button powerUpgradeButton;
     [SerializeField] private Button criticalUpgradeButton;
+    [SerializeField] private TreeThrowEffects throwEffects;
     private GameManager manager;
     private TMP_Text powerLabel;
     private TMP_Text criticalLabel;
@@ -50,6 +51,8 @@ public class TreeGameController : MonoBehaviour
     {
         int reward = manager.TryTreeThrow();
         if (reward < 0) return;
+
+        throwEffects.Play(reward > 0);
 
         string message = $"{manager.LastThrowGrade}! +{reward} coins";
 
