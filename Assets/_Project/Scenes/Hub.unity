@@ -527,6 +527,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 045f09921a24c1241b36cc6e9ff6fadd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HubNavigationController
+  locationPanels:
+  - {fileID: 1753132037}
+  - {fileID: 1110603018}
+  - {fileID: 1769011412}
   effectsSource: {fileID: 1253787583}
   buttonClickSound: {fileID: 8300000, guid: a4dbff5f0631d824c98fea35f8c01d6a, type: 3}
 --- !u!4 &184374942
@@ -764,10 +768,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1110603018}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 184374941}
+        m_TargetAssemblyTypeName: HubNavigationController, Assembly-CSharp
+        m_MethodName: ShowLocation
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -3505,10 +3509,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1753132037}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 184374941}
+        m_TargetAssemblyTypeName: HubNavigationController, Assembly-CSharp
+        m_MethodName: ShowLocation
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -4249,16 +4253,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1753132037}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 184374941}
+        m_TargetAssemblyTypeName: HubNavigationController, Assembly-CSharp
+        m_MethodName: ShowLocation
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: ShackPanel
           m_BoolArgument: 1
         m_CallState: 2
       - m_Target: {fileID: 1253787583}
@@ -5151,16 +5155,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1110603018}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 184374941}
+        m_TargetAssemblyTypeName: HubNavigationController, Assembly-CSharp
+        m_MethodName: ShowLocation
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: MinesPanel
           m_BoolArgument: 1
         m_CallState: 2
       - m_Target: {fileID: 1253787583}
@@ -7098,16 +7102,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1769011412}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 184374941}
+        m_TargetAssemblyTypeName: HubNavigationController, Assembly-CSharp
+        m_MethodName: ShowLocation
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: 
+          m_StringArgument: FortressUpgradePanel
           m_BoolArgument: 1
         m_CallState: 2
       - m_Target: {fileID: 1253787583}
@@ -7243,10 +7247,10 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1769011412}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
+      - m_Target: {fileID: 184374941}
+        m_TargetAssemblyTypeName: HubNavigationController, Assembly-CSharp
+        m_MethodName: ShowLocation
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine

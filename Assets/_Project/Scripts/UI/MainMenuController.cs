@@ -1,6 +1,8 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -10,6 +12,10 @@ public class MainMenuController : MonoBehaviour
 {
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private SettingsController settingsController;
+    [SerializeField] private Button continueButton;
+    [SerializeField] private TMP_Text newGameLabel;
+    private bool confirmingOverwrite;
+    private bool loading;
 
     [Header("Audio Settings")]
     [SerializeField] private AudioSource musicSource;
@@ -19,6 +25,8 @@ public class MainMenuController : MonoBehaviour
 
     private void Start()
     {
+        continueButton.interactable = GameManager.EnsureInstance().HasSavedGame;
+        continueButton.onClick.AddListener(ContinueGame);
         if (musicSource != null && menuMusic != null)
         {
             musicSource.clip = menuMusic;
@@ -37,8 +45,27 @@ public class MainMenuController : MonoBehaviour
 
     public void PlayGame()
     {
+        if (loading) return;
         PlayButtonClickSound();
+        var manager = GameManager.EnsureInstance();
+        if (manager.HasSavedGame && !confirmingOverwrite)
+        {
+            confirmingOverwrite = true;
+            newGameLabel.text = "Overwrite save?";
+            return;
+        }
+        loading = true;
+        manager.StartNewCampaign();
         StartCoroutine(LoadSceneWithDelay("Hub"));
+    }
+
+    public void ContinueGame()
+    {
+        var manager = GameManager.EnsureInstance();
+        if (loading || !manager.HasSavedGame) return;
+        loading = true;
+        PlayButtonClickSound();
+        StartCoroutine(LoadSceneWithDelay(manager.ContinueScene));
     }
 
     private IEnumerator LoadSceneWithDelay(string sceneName)
@@ -53,6 +80,8 @@ public class MainMenuController : MonoBehaviour
 
     public void OpenSettings()
     {
+        confirmingOverwrite = false;
+        newGameLabel.text = "New Game";
         PlayButtonClickSound();
         settingsPanel.SetActive(true);
     }

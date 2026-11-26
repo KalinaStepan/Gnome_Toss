@@ -7,6 +7,8 @@ public class GameData
 
     //postup
     public int day = 1;
+    public string lastScene = "Hub";
+    public string hubPanel;
     public int campaignVersion;
     public double campaignElapsed;
     public CampaignState campaignState;
