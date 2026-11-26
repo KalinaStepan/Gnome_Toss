@@ -12,6 +12,10 @@ public class GameManager : MonoBehaviour
     public event Action DataChanged;
     public event Action CampaignReplaced;
     public Campaign Run { get; private set; }
+    public bool HasSavedGame { get; private set; }
+    public string ContinueScene => IsGameScene(data.lastScene) ? data.lastScene : "Hub";
+    public string HubPanel { get => data.hubPanel; set => data.hubPanel = value; }
+    private static bool IsGameScene(string scene) => scene == "Hub" || scene == "Tree" || scene == "Fortress";
     public float TreeTiming => Mathf.PingPong(data.treeProgress, 1f);
     public bool CanThrow => Run.State == CampaignState.Active && data.treeCooldownRemaining <= 0 && Time.timeScale > 0;
     private float saveTimer;
@@ -29,13 +33,18 @@ public class GameManager : MonoBehaviour
                 var loaded = new GameData();
                 JsonUtility.FromJsonOverwrite(PlayerPrefs.GetString(SaveKey), loaded);
                 data = loaded;
+                HasSavedGame = true;
             }
             catch (ArgumentException) { Debug.LogWarning("Game save could not be read. Using default progress."); }
         }
         data.coins = Mathf.Max(0, data.coins);
         data.fortressWavesCompleted = Mathf.Clamp(data.fortressWavesCompleted, 0, FortressRules.MaxWave);
         BindCampaign();
-        ApplyOfflineMineIncome();
+        string scene = SceneManager.GetActiveScene().name;
+        if (IsGameScene(scene))
+            data.lastScene = scene;
+        if (HasSavedGame || IsGameScene(scene))
+            ApplyOfflineMineIncome();
         SceneManager.activeSceneChanged += OnSceneChanged;
     }
 
@@ -219,7 +228,7 @@ public class GameManager : MonoBehaviour
         string scene = SceneManager.GetActiveScene().name;
 
         if (applicationPaused
-            || (scene != "Hub" && scene != "Tree" && scene != "Fortress")
+            || !IsGameScene(scene)
             || Run.State != CampaignState.Active)
             return;
 
@@ -284,7 +293,16 @@ public class GameManager : MonoBehaviour
     public void RestartCampaign()
     {
         if (Run.State == CampaignState.Active) return;
+        StartNewCampaign();
+    }
+
+    public void StartNewCampaign()
+    {
         data = new GameData();
+        HasSavedGame = true;
+        LastOfflineMineIncome = 0;
+        LastChallengeBonus = 0;
+        LastThrowGrade = "";
         BindCampaign(); saveTimer = 0;
         CampaignReplaced?.Invoke();
         Commit();
@@ -292,6 +310,7 @@ public class GameManager : MonoBehaviour
     private void Commit() { Save(); DataChanged?.Invoke(); }
     public void Save()
     {
+        if (!HasSavedGame && !IsGameScene(SceneManager.GetActiveScene().name)) return;
         Run?.Capture();
 
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -300,8 +319,19 @@ public class GameManager : MonoBehaviour
 
         PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));
         PlayerPrefs.Save();
+        HasSavedGame = true;
     }
-    private void OnSceneChanged(Scene before, Scene after) { Save(); }
+    private void OnSceneChanged(Scene before, Scene after)
+    {
+        if (IsGameScene(after.name))
+        {
+            data.lastScene = after.name;
+            if (after.name != "Hub") data.hubPanel = null;
+        }
+        else if (!IsGameScene(before.name))
+            return;
+        Save();
+    }
     private void OnApplicationPause(bool paused)
     {
         if (Instance != this) return;

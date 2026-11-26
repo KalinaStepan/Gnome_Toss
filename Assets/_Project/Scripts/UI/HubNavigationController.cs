@@ -8,10 +8,20 @@ public class HubNavigationController : MonoBehaviour
     [Header("Audio Settings")]
     [SerializeField] private AudioSource effectsSource;
     [SerializeField] private AudioClip buttonClickSound;
+    [SerializeField] private GameObject[] locationPanels;
 
     private bool isTransitioning = false;
 
     private void Awake() { GameManager.EnsureInstance(); }
+
+    private void Start() => ShowLocation(GameManager.Instance.HubPanel);
+
+    public void ShowLocation(string panelName)
+    {
+        foreach (GameObject panel in locationPanels)
+            panel.SetActive(panel.name == panelName);
+        GameManager.Instance.HubPanel = panelName;
+    }
 
     public void PlayButtonClickSound()
     {

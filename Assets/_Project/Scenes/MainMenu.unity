@@ -386,6 +386,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
   settingsPanel: {fileID: 1518096334}
   settingsController: {fileID: 1518096336}
+  continueButton: {fileID: 922467141}
+  newGameLabel: {fileID: 690431908}
   musicSource: {fileID: 695729421}
   effectsSource: {fileID: 120468166}
   menuMusic: {fileID: 8300000, guid: 7c1dfee4b0232164298845c9cd6d13d9, type: 3}

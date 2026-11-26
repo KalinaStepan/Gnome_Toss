@@ -37,7 +37,7 @@ public static class FortressVerification
             SessionState.SetBool(Active,true);
             EditorSettings.enterPlayModeOptionsEnabled = false;
             PlayerPrefs.DeleteKey(GameManager.SaveKey);
-            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Fortress.unity");
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainMenu.unity");
             Register();
         }
         catch(Exception e)
@@ -195,6 +195,22 @@ public static class FortressVerification
             switch(stage)
             {
                 case 0:
+                    if(SceneManager.GetActiveScene().name=="MainMenu")
+                    {
+                        Check(!manager.HasSavedGame && !GameObject.Find("ContinueButton").GetComponent<Button>().interactable,"fresh menu has no Continue slot");
+                        GameObject.Find("NewGameButton").GetComponent<Button>().onClick.Invoke();
+                        waitUntil=EditorApplication.timeSinceStartup+1;break;
+                    }
+                    if(SceneManager.GetActiveScene().name=="Hub")
+                    {
+                        Find<HubNavigationController>().OpenFortress();
+                        waitUntil=EditorApplication.timeSinceStartup+1;break;
+                    }
+                    if(SceneManager.GetActiveScene().name=="Hub")
+                    {
+                        Find<HubNavigationController>().OpenFortress();
+                        waitUntil=EditorApplication.timeSinceStartup+1;break;
+                    }
                     Check(manager.Coins==0,"fresh test economy");
                     manager.Run.Advance(91-manager.Run.Elapsed);
                     Check(manager.Run.Battle.State==FortressBattleState.Fighting,"automatic attack");
@@ -235,9 +251,11 @@ public static class FortressVerification
                     waitUntil=EditorApplication.timeSinceStartup+.3;stage++;break;
                 case 5:
                     Check(manager.Run.Elapsed==menuElapsed,"MainMenu does not advance days");
-                    Find<MainMenuController>().PlayGame();stage++;break;
+                    var resume = GameObject.Find("ContinueButton").GetComponent<Button>();
+                    Check(resume.interactable && manager.ContinueScene=="Tree","saved Tree run is available from Continue");
+                    resume.onClick.Invoke();stage++;break;
                 case 6:
-                    if(SceneManager.GetActiveScene().name!="Hub") return;
+                    if(SceneManager.GetActiveScene().name!="Tree") return;
                     manager.AddCoins(100000);
                     foreach(FortressUpgrade upgrade in Enum.GetValues(typeof(FortressUpgrade)))
                     { for(int i=0;i<10;i++) manager.TryBuyFortressUpgrade(upgrade);Check(manager.GetFortressLevel(upgrade)==3,"tier cap"); }
@@ -260,6 +278,30 @@ public static class FortressVerification
                     waitUntil=EditorApplication.timeSinceStartup+1;stage++;break;
                 case 9:
                     Check(manager.Run.State==CampaignState.Active && manager.Run.Day==1 && manager.Run.Elapsed<5 && manager.Coins==0,"restart button starts day one in Hub");
+                    manager.AddCoins(37);
+                    SceneManager.LoadScene("MainMenu");
+                    stage++;break;
+                case 10:
+                    if(SceneManager.GetActiveScene().name!="MainMenu") return;
+                    var newGame=GameObject.Find("NewGameButton").GetComponent<Button>();
+                    newGame.onClick.Invoke();
+                    Check(manager.Coins==37 && manager.ContinueScene=="Hub","overwrite requires a second click");
+                    newGame.onClick.Invoke();stage++;break;
+                case 11:
+                    if(SceneManager.GetActiveScene().name!="Hub") return;
+                    Check(manager.Coins==0 && manager.Run.Day==1,"confirmed New Game replaces previous run");
+                    if(manager.Run.Elapsed<11) return;
+                    var periodic=JsonUtility.FromJson<GameData>(PlayerPrefs.GetString(GameManager.SaveKey));
+                    Check(periodic.lastScene=="Hub" && periodic.campaignElapsed>=10,"periodic autosave persists campaign and location");
+                    GameObject.Find("MinesButton").GetComponent<Button>().onClick.Invoke();
+                    Check(GameObject.Find("MinesPanel")!=null,"mine opens through map button");
+                    SceneManager.LoadScene("MainMenu");stage++;break;
+                case 12:
+                    if(SceneManager.GetActiveScene().name!="MainMenu") return;
+                    GameObject.Find("ContinueButton").GetComponent<Button>().onClick.Invoke();stage++;break;
+                case 13:
+                    if(SceneManager.GetActiveScene().name!="Hub") return;
+                    Check(GameObject.Find("MinesPanel")!=null,"Continue returns to mine within Hub");
                     Finish(!failed);break;
             }
         }
