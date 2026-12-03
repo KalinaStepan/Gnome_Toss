@@ -15,6 +15,7 @@ public sealed class HubGuideController : MonoBehaviour
     [SerializeField] private GameObject fortressAttackBadge;
 
     private GameManager manager;
+    private float nextRefreshTime;
 
     public void Configure(
         TMP_Text title,
@@ -54,6 +55,9 @@ public sealed class HubGuideController : MonoBehaviour
 
     private void Update()
     {
+        if (Time.unscaledTime < nextRefreshTime)
+            return;
+        nextRefreshTime = Time.unscaledTime + 0.25f;
         Refresh();
     }
 
@@ -68,7 +72,7 @@ public sealed class HubGuideController : MonoBehaviour
         if (guideTitle != null)
         {
             guideTitle.text = fighting
-                ? "<color=#B83A2B>UNDER ATTACK!</color>"
+                ? "<color=#FCA5A5>UNDER ATTACK!</color>"
                 : $"WHAT TO DO (DAY {run.Day}/{CampaignRules.Days})";
         }
 
@@ -84,19 +88,19 @@ public sealed class HubGuideController : MonoBehaviour
             {
                 guideBody.text =
                     $"<b>Wave {run.Battle.Wave}/{FortressRules.MaxWave} is attacking!</b>\n" +
-                    "• Open <b>Fortress</b> to watch the battle.\n" +
-                    "• Or keep earning coins at the <b>Tree</b>.";
+                    "• Open <b>Fortress</b> to watch defense\n" +
+                    "• Or toss mushrooms at <b>Tree</b>";
             }
             else
             {
                 string step1 = manager.Coins >= 20 || hasEconomy
-                    ? "<color=#4A6B2C>✓ 1. Toss mushrooms at Tree</color>"
+                    ? "<color=#3E5C23>✓ 1. Toss mushrooms at Tree</color>"
                     : "<b>1. Go to Tree</b> → earn coins";
                 string step2 = hasEconomy
-                    ? "<color=#4A6B2C>✓ 2. Boost income (Shack/Mines)</color>"
+                    ? "<color=#3E5C23>✓ 2. Boost income (Shack/Mines)</color>"
                     : "<b>2. Shack / Mines</b> → boost income";
                 string step3 = hasFortressUpgrade
-                    ? "<color=#4A6B2C>✓ 3. Upgrade Fortress & survive</color>"
+                    ? "<color=#3E5C23>✓ 3. Upgrade Fortress & survive</color>"
                     : "<b>3. Fortress Upgrades</b> → prepare";
 
                 guideBody.text = $"{step1}\n{step2}\n{step3}";

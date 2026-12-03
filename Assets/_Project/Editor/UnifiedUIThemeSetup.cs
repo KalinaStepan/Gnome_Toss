@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Idempotent editor utility that unifies UI styling across prefabs and gameplay scenes
+/// Idempotent editor utility that unifies UI styling and layout across prefabs and gameplay scenes
 /// using the project's illustrated 9-slice frames (Panel, Button, Primary) and warm parchment cards.
 /// </summary>
 public static class UnifiedUIThemeSetup
@@ -62,7 +62,7 @@ public static class UnifiedUIThemeSetup
         try
         {
             var rootImg = root.GetComponent<Image>();
-            if (rootImg != null)
+            if (rootImg != null && rootImg.color.a > 0.85f)
             {
                 rootImg.sprite = panelSprite;
                 rootImg.type = Image.Type.Sliced;
@@ -72,7 +72,7 @@ public static class UnifiedUIThemeSetup
             foreach (var img in root.GetComponentsInChildren<Image>(true))
             {
                 if (img == rootImg) continue;
-                if (img.gameObject.name.Contains("Panel") || img.gameObject.name.Contains("Background"))
+                if (img.gameObject.name.Contains("Panel") || img.gameObject.name.Contains("Card"))
                 {
                     if (img.GetComponentInParent<Slider>() == null && img.GetComponentInParent<Toggle>() == null)
                     {
@@ -103,14 +103,21 @@ public static class UnifiedUIThemeSetup
         }
     }
 
-    private static void StyleCampaignHUD(Canvas canvas, Sprite panelSprite, Sprite primarySprite)
+    private static void StyleCampaignHUD(Canvas canvas, Sprite panelSprite, Sprite primarySprite, bool alignTopRight)
     {
         var hud = canvas.transform.Find("CampaignHUD");
         if (hud == null) return;
 
-        var header = hud.Find("CampaignHeader");
+        var header = hud.Find("CampaignHeader") as RectTransform;
         if (header != null)
         {
+            if (alignTopRight)
+            {
+                header.anchorMin = new Vector2(0.545f, 0.888f);
+                header.anchorMax = new Vector2(0.955f, 0.975f);
+                header.offsetMin = header.offsetMax = Vector2.zero;
+            }
+
             var headerImg = header.GetComponent<Image>();
             if (headerImg != null)
             {
@@ -137,11 +144,27 @@ public static class UnifiedUIThemeSetup
         }
     }
 
+    private static void StyleBackButtons(Canvas canvas, Sprite buttonSprite)
+    {
+        foreach (var btn in canvas.GetComponentsInChildren<Button>(true))
+        {
+            if (btn.name != "BackButton") continue;
+            var rect = btn.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.055f, 0.052f);
+            rect.anchorMax = new Vector2(0.175f, 0.115f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            ApplyButtonStyle(btn, buttonSprite, CreamText);
+        }
+    }
+
     private static void StyleHubScene(Sprite panelSprite, Sprite buttonSprite, Sprite primarySprite)
     {
         var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Hub.unity");
         var canvas = Object.FindAnyObjectByType<Canvas>(FindObjectsInactive.Include);
-        StyleCampaignHUD(canvas, panelSprite, primarySprite);
+
+        // Move CampaignHeader to top-right so it matches Tree and Fortress
+        StyleCampaignHUD(canvas, panelSprite, primarySprite, alignTopRight: true);
+        StyleBackButtons(canvas, buttonSprite);
 
         // Style FortressUpgradePanel
         var upgradesPanel = Object.FindAnyObjectByType<FortressUpgradesPanel>(FindObjectsInactive.Include);
@@ -158,9 +181,7 @@ public static class UnifiedUIThemeSetup
             foreach (var txt in upgradesPanel.GetComponentsInChildren<TMP_Text>(true))
             {
                 if (txt.GetComponentInParent<Button>() != null) continue;
-                if (txt.name == "Title") txt.color = GoldText;
-                else if (txt.name == "Coins") txt.color = GoldText;
-                else txt.color = CreamText;
+                txt.color = (txt.name == "Title" || txt.name == "Coins") ? GoldText : CreamText;
             }
 
             foreach (var btn in upgradesPanel.GetComponentsInChildren<Button>(true))
@@ -185,9 +206,7 @@ public static class UnifiedUIThemeSetup
             }
         }
 
-        // Ensure HubGuideCard ("What to do?") & Map Pin Badges
         BuildHubGuideAndBadges(canvas, panelSprite);
-
         EditorSceneManager.SaveScene(scene);
     }
 
@@ -196,27 +215,29 @@ public static class UnifiedUIThemeSetup
         var oldGuide = canvas.transform.Find("HubGuideCard");
         if (oldGuide != null) Object.DestroyImmediate(oldGuide.gameObject);
 
-        var guideRect = CreateRect(canvas.transform, "HubGuideCard", 0.015f, 0.025f, 0.295f, 0.265f);
+        // Bottom-center over the river/waterfall: zero overlap with MinesButton, ShackButton, or FortressUpgradesButton
+        var guideRect = CreateRect(canvas.transform, "HubGuideCard", 0.335f, 0.020f, 0.665f, 0.195f);
         var guideBg = guideRect.gameObject.AddComponent<Image>();
         guideBg.sprite = panelSprite;
         guideBg.type = Image.Type.Sliced;
         guideBg.color = DarkPanelTint;
         guideBg.raycastTarget = false;
 
-        var inner = CreateRect(guideRect, "Parchment", 0.05f, 0.08f, 0.95f, 0.72f);
+        var inner = CreateRect(guideRect, "Parchment", 0.045f, 0.08f, 0.955f, 0.72f);
         var innerImg = inner.gameObject.AddComponent<Image>();
         innerImg.color = ParchmentFill;
         innerImg.raycastTarget = false;
 
-        var title = CreateLabel(guideRect, "GuideTitle", "WHAT TO DO", 0.06f, 0.74f, 0.94f, 0.93f, 20);
+        var title = CreateLabel(guideRect, "GuideTitle", "WHAT TO DO", 0.06f, 0.73f, 0.94f, 0.93f, 20);
         title.color = GoldText;
         title.fontStyle = FontStyles.Bold;
 
-        var body = CreateLabel(inner, "GuideBody", "1. Go to Tree -> earn coins", 0.05f, 0.06f, 0.95f, 0.94f, 16);
+        var body = CreateLabel(inner, "GuideBody", "1. Go to Tree -> earn coins", 0.03f, 0.04f, 0.97f, 0.96f, 18);
         body.color = DarkInkText;
         body.alignment = TextAlignmentOptions.MidlineLeft;
+        body.margin = new Vector4(8f, 2f, 8f, 2f);
 
-        // Place HubGuideCard below location panels (ShackPanel, MinesPanel, FortressUpgradePanel)
+        // Keep HubGuideCard below location panels (ShackPanel, MinesPanel, FortressUpgradePanel)
         var nav = Object.FindAnyObjectByType<HubNavigationController>(FindObjectsInactive.Include);
         if (nav != null)
         {
@@ -232,18 +253,18 @@ public static class UnifiedUIThemeSetup
             guideRect.SetSiblingIndex(minSibling);
         }
 
-        // Create/refresh status badges on map buttons
-        var treeBadge = EnsurePinBadge(canvas.transform, "TreeButton", "+COINS", new Color(0.42f, 0.27f, 0.14f, 0.96f), GoldText);
-        var shackBadge = EnsurePinBadge(canvas.transform, "ShackButton", "UPGRADE", new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
-        var minesBadge = EnsurePinBadge(canvas.transform, "MinesButton", "HIRE", new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
-        var fortUpBadge = EnsurePinBadge(canvas.transform, "FortressUpgradesButton", "UPGRADE", new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
-        var fortAtkBadge = EnsurePinBadge(canvas.transform, "FortressButton", "FIGHT!", new Color(0.72f, 0.20f, 0.16f, 0.98f), Color.white);
+        // Status badges positioned cleanly BELOW each map pin label so they never overlap the pin icon
+        var treeBadge = EnsurePinBadge(canvas.transform, "TreeButton", "+COINS", panelSprite, new Color(0.55f, 0.36f, 0.18f, 0.98f), GoldText);
+        var shackBadge = EnsurePinBadge(canvas.transform, "ShackButton", "UPGRADE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
+        var minesBadge = EnsurePinBadge(canvas.transform, "MinesButton", "HIRE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
+        var fortUpBadge = EnsurePinBadge(canvas.transform, "FortressUpgradesButton", "UPGRADE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
+        var fortAtkBadge = EnsurePinBadge(canvas.transform, "FortressButton", "FIGHT!", panelSprite, new Color(0.75f, 0.20f, 0.16f, 0.98f), Color.white);
 
         var guideCtrl = guideRect.gameObject.AddComponent<HubGuideController>();
         guideCtrl.Configure(title, body, treeBadge, shackBadge, minesBadge, fortUpBadge, fortAtkBadge);
     }
 
-    private static GameObject EnsurePinBadge(Transform canvas, string buttonName, string text, Color bgColor, Color textColor)
+    private static GameObject EnsurePinBadge(Transform canvas, string buttonName, string text, Sprite panelSprite, Color bgColor, Color textColor)
     {
         var btnTransform = canvas.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == buttonName);
         if (btnTransform == null) return null;
@@ -251,8 +272,10 @@ public static class UnifiedUIThemeSetup
         var existing = btnTransform.Find("StatusBadge");
         if (existing != null) Object.DestroyImmediate(existing.gameObject);
 
-        var badge = CreateRect(btnTransform, "StatusBadge", 0.15f, 0.92f, 0.85f, 1.24f);
+        var badge = CreateRect(btnTransform, "StatusBadge", 0.18f, -0.34f, 0.82f, -0.04f);
         var img = badge.gameObject.AddComponent<Image>();
+        img.sprite = panelSprite;
+        img.type = Image.Type.Sliced;
         img.color = bgColor;
         img.raycastTarget = false;
 
@@ -268,15 +291,12 @@ public static class UnifiedUIThemeSetup
     {
         var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Tree.unity");
         var canvas = Object.FindAnyObjectByType<Canvas>(FindObjectsInactive.Include);
-        StyleCampaignHUD(canvas, panelSprite, primarySprite);
+        StyleCampaignHUD(canvas, panelSprite, primarySprite, alignTopRight: true);
+        StyleBackButtons(canvas, buttonSprite);
 
         var throwBtn = canvas.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "ThrowButton");
         if (throwBtn != null)
             ApplyButtonStyle(throwBtn, primarySprite, CreamText);
-
-        var backBtn = canvas.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "BackButton");
-        if (backBtn != null)
-            ApplyButtonStyle(backBtn, buttonSprite, CreamText);
 
         var feedback = canvas.transform.Find("ThrowFeedback");
         if (feedback != null)
@@ -285,7 +305,7 @@ public static class UnifiedUIThemeSetup
             if (txt != null) txt.color = GoldText;
         }
 
-        // Add clear GOOD / PERFECT zones to TimingBar background
+        // Make TimingBar taller & clearer with colored MISS / GOOD / PERFECT zones
         var treeCtrl = Object.FindAnyObjectByType<TreeGameController>(FindObjectsInactive.Include);
         if (treeCtrl != null)
         {
@@ -293,6 +313,11 @@ public static class UnifiedUIThemeSetup
             var slider = so.FindProperty("timingBar").objectReferenceValue as Slider;
             if (slider != null)
             {
+                var sliderRect = slider.GetComponent<RectTransform>();
+                sliderRect.anchorMin = new Vector2(0.585f, 0.475f);
+                sliderRect.anchorMax = new Vector2(0.910f, 0.520f);
+                sliderRect.offsetMin = sliderRect.offsetMax = Vector2.zero;
+
                 var bg = slider.transform.Find("Background");
                 if (bg != null)
                 {
@@ -318,11 +343,8 @@ public static class UnifiedUIThemeSetup
     {
         var scene = EditorSceneManager.OpenScene("Assets/_Project/Scenes/Fortress.unity");
         var canvas = Object.FindAnyObjectByType<Canvas>(FindObjectsInactive.Include);
-        StyleCampaignHUD(canvas, panelSprite, primarySprite);
-
-        var backBtn = canvas.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "BackButton");
-        if (backBtn != null)
-            ApplyButtonStyle(backBtn, buttonSprite, CreamText);
+        StyleCampaignHUD(canvas, panelSprite, primarySprite, alignTopRight: true);
+        StyleBackButtons(canvas, buttonSprite);
 
         var content = canvas.transform.Find("FortressContent");
         if (content != null)
@@ -330,8 +352,7 @@ public static class UnifiedUIThemeSetup
             foreach (var txt in content.GetComponentsInChildren<TMP_Text>(true))
             {
                 if (txt.GetComponentInParent<Button>() != null) continue;
-                if (txt.name == "Title" || txt.name == "Coins") txt.color = GoldText;
-                else txt.color = CreamText;
+                txt.color = (txt.name == "Title" || txt.name == "Coins") ? GoldText : CreamText;
             }
         }
 
@@ -340,7 +361,7 @@ public static class UnifiedUIThemeSetup
 
     private static void AddZone(Transform parent, string name, float x0, float x1, Color color)
     {
-        var rect = CreateRect(parent, name, x0, 0.1f, x1, 0.9f);
+        var rect = CreateRect(parent, name, x0, 0.12f, x1, 0.88f);
         var img = rect.gameObject.AddComponent<Image>();
         img.color = color;
         img.raycastTarget = false;
@@ -378,7 +399,7 @@ public static class UnifiedUIThemeSetup
         label.font = TMP_Settings.defaultFontAsset;
         label.fontSize = size;
         label.enableAutoSizing = true;
-        label.fontSizeMin = 11;
+        label.fontSizeMin = 13;
         label.fontSizeMax = size;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
