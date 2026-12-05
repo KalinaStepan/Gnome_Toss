@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 public class ShackUpgradesController : MonoBehaviour
 {
+    //ROZHRANÍ
     [SerializeField] private Button powerUpgradeButton;
     [SerializeField] private Button criticalUpgradeButton;
     private GameManager manager;
@@ -26,9 +27,15 @@ public class ShackUpgradesController : MonoBehaviour
         bool canBuy = manager.Run.State == CampaignState.Active
             && Time.timeScale > 0;
 
+        int cost = TossUpgrades.GetPowerCost(manager.ThrowPowerLevel);
+
+        string multiplier = TossUpgrades.GetMultiplier(manager.ThrowPowerLevel)
+            .ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+
         if (powerUpgradeButton != null)
-            powerUpgradeButton.interactable =
-                canBuy && manager.Coins >= TossUpgrades.PowerCost;
+            powerUpgradeButton.interactable = canBuy
+                && manager.ThrowPowerLevel < int.MaxValue
+                && manager.Coins >= cost;
 
         if (criticalUpgradeButton != null)
             criticalUpgradeButton.interactable = canBuy
@@ -37,12 +44,12 @@ public class ShackUpgradesController : MonoBehaviour
 
         if (powerLabel != null)
             powerLabel.text =
-                $"POWER LV {manager.ThrowPowerLevel}\n+2 reward | {TossUpgrades.PowerCost} coins";
+                $"THROW MULTIPLIER x{multiplier}\n+0.2x | {cost} coins";
 
         if (criticalLabel != null)
             criticalLabel.text = manager.HasCriticalUpgrade
-                ? "CRITICAL UNLOCKED\n25% chance | x2 reward"
-                : $"CRITICAL | {TossUpgrades.CriticalCost} coins\n25% chance | x2 reward";
+                ? "LUCKY THROW UNLOCKED\n25% chance | x2 coins"
+                : $"LUCKY THROW | {TossUpgrades.CriticalCost} coins\n25% chance | x2 coins";
     }
 
     //UPGRADY

@@ -280,7 +280,7 @@ public class GameManager : MonoBehaviour
         if (reward > 0 && HasCriticalUpgrade &&
             UnityEngine.Random.value < TossUpgrades.CriticalChance)
         {
-            reward *= 2;
+            reward = (int)Math.Min(int.MaxValue, (long)reward * 2);
             LastThrowGrade += " CRITICAL";
         }
 
