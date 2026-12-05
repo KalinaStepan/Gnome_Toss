@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class MinePanelController : MonoBehaviour
 {
     //ROZHRANÍ
+    [SerializeField] private TMP_Text statusText;
     private GameManager manager;
     private Button hireButton;
     private TMP_Text label;
@@ -20,15 +21,15 @@ public class MinePanelController : MonoBehaviour
     {
         hireButton.interactable = manager.CanHireMiner;
 
-        string hireText = manager.MineEmployees >= MineRules.MaxEmployees
-            ? "MAX WORKERS"
-            : $"HIRE: {manager.MineHireCost} coins";
-
         if (label != null)
-            label.text =
-                $"MINE: {manager.MineEmployees}/{MineRules.MaxEmployees} workers\n" +
-                $"+{manager.MineTickIncome} coins / {MineRules.IncomeInterval}s\n" +
-                hireText + $"\nOFFLINE: +{manager.LastOfflineMineIncome} coins";
+            label.text = manager.MineEmployees >= MineRules.MaxEmployees
+                ? "MAX WORKERS"
+                : $"HIRE\n{manager.MineHireCost} coins";
+
+        if (statusText != null)
+            statusText.text =
+                $"Workers: {manager.MineEmployees}/{MineRules.MaxEmployees}\n" +
+                $"+{manager.MineTickIncome} coins / {MineRules.IncomeInterval}s";
     }
 
     //NÁKUP
