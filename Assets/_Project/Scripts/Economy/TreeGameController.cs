@@ -2,6 +2,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
 public class TreeGameController : MonoBehaviour
 {
     //ROZHRANÍ
@@ -11,12 +15,17 @@ public class TreeGameController : MonoBehaviour
     [SerializeField] private Button powerUpgradeButton;
     [SerializeField] private Button criticalUpgradeButton;
     [SerializeField] private TreeThrowEffects throwEffects;
+
     private GameManager manager;
     private TMP_Text powerLabel;
     private TMP_Text criticalLabel;
+    private float displayedTiming;
+
     private void Awake()
     {
         manager = GameManager.EnsureInstance();
+        timingBar.SetValueWithoutNotify(manager.TreeTiming);
+        displayedTiming = timingBar.normalizedValue;
 
         if (powerUpgradeButton != null)
             powerLabel = powerUpgradeButton.GetComponentInChildren<TMP_Text>();
@@ -24,35 +33,59 @@ public class TreeGameController : MonoBehaviour
         if (criticalUpgradeButton != null)
             criticalLabel = criticalUpgradeButton.GetComponentInChildren<TMP_Text>();
     }
+
+    //OVLÁDÁNÍ
     private void Update()
     {
-        timingBar.value = manager.TreeTiming;
+#if ENABLE_INPUT_SYSTEM
+        bool spacePressed = Keyboard.current != null
+            && Keyboard.current.spaceKey.wasPressedThisFrame;
+#else
+        bool spacePressed = Input.GetKeyDown(KeyCode.Space);
+#endif
+
+        if (spacePressed)
+            TryThrow();
+
         throwButton.interactable = manager.CanThrow;
+
         bool canBuy = manager.Run.State == CampaignState.Active
             && Time.timeScale > 0;
+
         if (powerUpgradeButton != null)
             powerUpgradeButton.interactable =
                 canBuy && manager.Coins >= TossUpgrades.PowerCost;
+
         if (criticalUpgradeButton != null)
             criticalUpgradeButton.interactable = canBuy
                 && !manager.HasCriticalUpgrade
                 && manager.Coins >= TossUpgrades.CriticalCost;
+
         if (powerLabel != null)
             powerLabel.text =
                 $"POWER LV {manager.ThrowPowerLevel}\n+2 reward | {TossUpgrades.PowerCost} coins";
+
         if (criticalLabel != null)
             criticalLabel.text = manager.HasCriticalUpgrade
                 ? "CRITICAL UNLOCKED\n25% chance | x2 reward"
                 : $"CRITICAL | {TossUpgrades.CriticalCost} coins\n25% chance | x2 reward";
     }
 
+    //POHYB LIŠTY
+    private void LateUpdate()
+    {
+        timingBar.SetValueWithoutNotify(manager.TreeTiming);
+        displayedTiming = timingBar.normalizedValue;
+    }
+
     //HÁZENÍ
     public void TryThrow()
     {
-        int reward = manager.TryTreeThrow();
+        int reward = manager.TryTreeThrow(displayedTiming);
         if (reward < 0) return;
 
-        throwEffects.Play(reward > 0);
+        if (throwEffects != null)
+            throwEffects.Play(reward > 0);
 
         string message = $"{manager.LastThrowGrade}! +{reward} coins";
 
@@ -74,6 +107,7 @@ public class TreeGameController : MonoBehaviour
             ? $"Power upgraded to level {manager.ThrowPowerLevel}!"
             : "Cannot buy power upgrade.");
     }
+
     public void BuyCritical()
     {
         ShowResult(manager.TryBuyCritical()

@@ -239,6 +239,7 @@ GameObject:
   - component: {fileID: 216063325}
   - component: {fileID: 216063324}
   - component: {fileID: 216063323}
+  - component: {fileID: 216063326}
   m_Layer: 5
   m_Name: ThrowButton
   m_TagString: Untagged
@@ -309,19 +310,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 216063324}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 679337745}
-        m_TargetAssemblyTypeName: TreeGameController, Assembly-CSharp
-        m_MethodName: TryThrow
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &216063324
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -360,6 +349,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 216063321}
   m_CullTransparentMesh: 1
+--- !u!114 &216063326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216063321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0e302b88b1923643add8074fce36dae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThrowButtonInput
+  controller: {fileID: 679337745}
 --- !u!1 &257747591
 GameObject:
   m_ObjectHideFlags: 0
@@ -1350,12 +1352,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76f107eada31faf459f5c16d0e019f3b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreeGameController
-  throwEffects: {fileID: 679337746}
   timingBar: {fileID: 1517137303}
   throwButton: {fileID: 216063323}
   resultText: {fileID: 1105305571}
   powerUpgradeButton: {fileID: 0}
   criticalUpgradeButton: {fileID: 0}
+  throwEffects: {fileID: 679337746}
 --- !u!114 &679337746
 MonoBehaviour:
   m_ObjectHideFlags: 0

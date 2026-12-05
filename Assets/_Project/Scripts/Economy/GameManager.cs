@@ -251,13 +251,27 @@ public class GameManager : MonoBehaviour
     }
     public int TryTreeThrow()
     {
+        return TryTreeThrow(TreeTiming);
+    }
+
+    public int TryTreeThrow(float displayedTiming)
+    {
         if (!CanThrow || SceneManager.GetActiveScene().name != "Tree")
             return -1;
 
-        LastChallengeBonus = 0;
-        int baseReward = CampaignRules.ThrowReward(TreeTiming);
+            if (float.IsNaN(displayedTiming) || float.IsInfinity(displayedTiming))
+                return -1;
 
-        LastThrowGrade = baseReward == 10
+            float timing = Mathf.Clamp01(displayedTiming);
+
+            data.treeProgress = data.treeProgress <= 1f
+                ? timing
+                : 2f - timing;
+
+            LastChallengeBonus = 0;
+            int baseReward = CampaignRules.ThrowReward(timing);
+
+            LastThrowGrade = baseReward == 10
             ? "PERFECT"
             : baseReward == 5 ? "GOOD" : "MISS";
 
