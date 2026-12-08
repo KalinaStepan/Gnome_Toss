@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class TreeGameController : MonoBehaviour
@@ -14,9 +15,13 @@ public class TreeGameController : MonoBehaviour
     private GameManager manager;
     private TMP_Text powerLabel;
     private TMP_Text criticalLabel;
+    private TMP_Text throwLabel;
+    private int displayedCooldown = -1;
+    private bool restoreThrowSelection;
     private void Awake()
     {
         manager = GameManager.EnsureInstance();
+        throwLabel = throwButton.GetComponentInChildren<TMP_Text>();
 
         if (powerUpgradeButton != null)
             powerLabel = powerUpgradeButton.GetComponentInChildren<TMP_Text>();
@@ -28,6 +33,21 @@ public class TreeGameController : MonoBehaviour
     {
         timingBar.value = manager.TreeTiming;
         throwButton.interactable = manager.CanThrow;
+        if (restoreThrowSelection && throwButton.IsInteractable())
+        {
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
+            {
+                throwButton.Select();
+            }
+
+            restoreThrowSelection = false;
+        }
+        int cooldown = Mathf.CeilToInt(manager.ThrowCooldownRemaining);
+        if (cooldown != displayedCooldown && throwLabel != null)
+        {
+            throwLabel.text = cooldown > 0 ? $"Ready in {cooldown}s" : "Throw";
+            displayedCooldown = cooldown;
+        }
         bool canBuy = manager.Run.State == CampaignState.Active
             && Time.timeScale > 0;
         if (powerUpgradeButton != null)
@@ -64,6 +84,8 @@ public class TreeGameController : MonoBehaviour
             message += $"\nPERFECT CHALLENGE: {manager.PerfectHits}/{GameManager.PerfectChallengeGoal}";
 
         ShowResult(message);
+        restoreThrowSelection = EventSystem.current != null
+            && EventSystem.current.currentSelectedGameObject == throwButton.gameObject;
         throwButton.interactable = false;
     }
 

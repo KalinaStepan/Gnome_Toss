@@ -14,9 +14,9 @@ public sealed class CampaignHUD : MonoBehaviour
     [SerializeField] private AudioClip click;
     [SerializeField] private bool showResources = true;
     [SerializeField] private Image headerBackground;
-    private static readonly Color CalmHeaderColor = new Color(0.11f, 0.16f, 0.15f, 0.94f);
-    private static readonly Color WarningHeaderColor = new Color(0.24f, 0.20f, 0.11f, 0.95f);
-    private static readonly Color AttackHeaderColor = new Color(0.40f, 0.13f, 0.11f, 0.96f);
+    private static readonly Color CalmHeaderColor = new Color(0.90f, 0.95f, 0.94f);
+    private static readonly Color WarningHeaderColor = new Color(1f, 0.85f, 0.58f);
+    private static readonly Color AttackHeaderColor = new Color(1f, 0.66f, 0.60f);
     private GameManager manager;
     private bool restarting;
     public void Configure(TMP_Text header, GameObject panel, TMP_Text message, Button button, AudioSource source, AudioClip clip)

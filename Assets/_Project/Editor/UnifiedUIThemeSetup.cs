@@ -62,11 +62,12 @@ public static class UnifiedUIThemeSetup
         try
         {
             var rootImg = root.GetComponent<Image>();
-            if (rootImg != null && rootImg.color.a > 0.85f)
+            if (rootImg != null)
             {
-                rootImg.sprite = panelSprite;
-                rootImg.type = Image.Type.Sliced;
-                rootImg.color = DarkPanelTint;
+                rootImg.sprite = null;
+                rootImg.type = Image.Type.Simple;
+                rootImg.color = new Color(0.045f, 0.075f, 0.065f, 0.8f);
+                rootImg.raycastTarget = true;
             }
 
             foreach (var img in root.GetComponentsInChildren<Image>(true))
@@ -150,8 +151,8 @@ public static class UnifiedUIThemeSetup
         {
             if (btn.name != "BackButton") continue;
             var rect = btn.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.055f, 0.052f);
-            rect.anchorMax = new Vector2(0.175f, 0.115f);
+            rect.anchorMin = new Vector2(0.05f, 0.052f);
+            rect.anchorMax = new Vector2(0.175f, 0.119f);
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             ApplyButtonStyle(btn, buttonSprite, CreamText);
         }
@@ -212,11 +213,12 @@ public static class UnifiedUIThemeSetup
 
     private static void BuildHubGuideAndBadges(Canvas canvas, Sprite panelSprite)
     {
-        var oldGuide = canvas.transform.Find("HubGuideCard");
+        var mapPanel = canvas.transform.Find("HubPanel");
+        var oldGuide = mapPanel.Find("HubGuideCard") ?? canvas.transform.Find("HubGuideCard");
         if (oldGuide != null) Object.DestroyImmediate(oldGuide.gameObject);
 
         // Bottom-center over the river/waterfall: zero overlap with MinesButton, ShackButton, or FortressUpgradesButton
-        var guideRect = CreateRect(canvas.transform, "HubGuideCard", 0.335f, 0.020f, 0.665f, 0.195f);
+        var guideRect = CreateRect(mapPanel, "HubGuideCard", 0.353f, 0.018f, 0.647f, 0.185f);
         var guideBg = guideRect.gameObject.AddComponent<Image>();
         guideBg.sprite = panelSprite;
         guideBg.type = Image.Type.Sliced;
@@ -228,36 +230,20 @@ public static class UnifiedUIThemeSetup
         innerImg.color = ParchmentFill;
         innerImg.raycastTarget = false;
 
-        var title = CreateLabel(guideRect, "GuideTitle", "WHAT TO DO", 0.06f, 0.73f, 0.94f, 0.93f, 20);
+        var title = CreateLabel(guideRect, "GuideTitle", "WHAT TO DO", 0.06f, 0.73f, 0.94f, 0.93f, 24);
         title.color = GoldText;
         title.fontStyle = FontStyles.Bold;
 
-        var body = CreateLabel(inner, "GuideBody", "1. Go to Tree -> earn coins", 0.03f, 0.04f, 0.97f, 0.96f, 18);
+        var body = CreateLabel(inner, "GuideBody", "1. Visit the tree to earn coins", 0.03f, 0.04f, 0.97f, 0.96f, 22);
         body.color = DarkInkText;
         body.alignment = TextAlignmentOptions.MidlineLeft;
         body.margin = new Vector4(8f, 2f, 8f, 2f);
 
-        // Keep HubGuideCard below location panels (ShackPanel, MinesPanel, FortressUpgradePanel)
-        var nav = Object.FindAnyObjectByType<HubNavigationController>(FindObjectsInactive.Include);
-        if (nav != null)
-        {
-            var navSO = new SerializedObject(nav);
-            var panelsProp = navSO.FindProperty("locationPanels");
-            int minSibling = canvas.transform.childCount;
-            for (int i = 0; i < panelsProp.arraySize; i++)
-            {
-                var panelObj = panelsProp.GetArrayElementAtIndex(i).objectReferenceValue as GameObject;
-                if (panelObj != null && panelObj.transform.parent == canvas.transform)
-                    minSibling = Mathf.Min(minSibling, panelObj.transform.GetSiblingIndex());
-            }
-            guideRect.SetSiblingIndex(minSibling);
-        }
-
         // Status badges positioned cleanly BELOW each map pin label so they never overlap the pin icon
         var treeBadge = EnsurePinBadge(canvas.transform, "TreeButton", "+COINS", panelSprite, new Color(0.55f, 0.36f, 0.18f, 0.98f), GoldText);
-        var shackBadge = EnsurePinBadge(canvas.transform, "ShackButton", "UPGRADE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
-        var minesBadge = EnsurePinBadge(canvas.transform, "MinesButton", "HIRE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
-        var fortUpBadge = EnsurePinBadge(canvas.transform, "FortressUpgradesButton", "UPGRADE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), DarkInkText);
+        var shackBadge = EnsurePinBadge(canvas.transform, "ShackButton", "UPGRADE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), CreamText);
+        var minesBadge = EnsurePinBadge(canvas.transform, "MinesButton", "HIRE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), CreamText);
+        var fortUpBadge = EnsurePinBadge(canvas.transform, "FortressUpgradesButton", "UPGRADE", panelSprite, new Color(0.88f, 0.65f, 0.22f, 0.98f), CreamText);
         var fortAtkBadge = EnsurePinBadge(canvas.transform, "FortressButton", "FIGHT!", panelSprite, new Color(0.75f, 0.20f, 0.16f, 0.98f), Color.white);
 
         var guideCtrl = guideRect.gameObject.AddComponent<HubGuideController>();
@@ -314,8 +300,8 @@ public static class UnifiedUIThemeSetup
             if (slider != null)
             {
                 var sliderRect = slider.GetComponent<RectTransform>();
-                sliderRect.anchorMin = new Vector2(0.585f, 0.475f);
-                sliderRect.anchorMax = new Vector2(0.910f, 0.520f);
+                sliderRect.anchorMin = new Vector2(0.585f, 0.472f);
+                sliderRect.anchorMax = new Vector2(0.910f, 0.526f);
                 sliderRect.offsetMin = sliderRect.offsetMax = Vector2.zero;
 
                 var bg = slider.transform.Find("Background");
