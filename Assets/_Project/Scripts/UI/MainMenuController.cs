@@ -27,6 +27,14 @@ public class MainMenuController : MonoBehaviour
     {
         continueButton.interactable = GameManager.EnsureInstance().HasSavedGame;
         continueButton.onClick.AddListener(ContinueGame);
+        if (continueButton.interactable)
+        {
+            continueButton.Select();
+        }
+        else
+        {
+            continueButton.GetComponentInChildren<TMP_Text>().text = "No saved game";
+        }
         if (musicSource != null && menuMusic != null)
         {
             musicSource.clip = menuMusic;
@@ -51,7 +59,7 @@ public class MainMenuController : MonoBehaviour
         if (manager.HasSavedGame && !confirmingOverwrite)
         {
             confirmingOverwrite = true;
-            newGameLabel.text = "Overwrite save?";
+            newGameLabel.text = "Replace saved game?\n<size=60%>Press again to confirm</size>";
             return;
         }
         loading = true;
@@ -115,7 +123,7 @@ public class MainMenuController : MonoBehaviour
 
     private void Update()
     {
-        if (!settingsPanel.activeSelf)
+        if (!settingsPanel.activeSelf && !confirmingOverwrite)
             return;
 
 #if ENABLE_INPUT_SYSTEM
@@ -124,7 +132,15 @@ public class MainMenuController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Escape))
 #endif
         {
-            CloseSettings();
+            if (settingsPanel.activeSelf)
+            {
+                CloseSettings();
+            }
+            else
+            {
+                confirmingOverwrite = false;
+                newGameLabel.text = "New Game";
+            }
         }
     }
 }

@@ -18,6 +18,7 @@ public class GameManager : MonoBehaviour
     private static bool IsGameScene(string scene) => scene == "Hub" || scene == "Tree" || scene == "Fortress";
     public float TreeTiming => Mathf.PingPong(data.treeProgress, 1f);
     public bool CanThrow => Run.State == CampaignState.Active && data.treeCooldownRemaining <= 0 && Time.timeScale > 0;
+    public float ThrowCooldownRemaining => data.treeCooldownRemaining;
     private float saveTimer;
     private bool applicationPaused;
 

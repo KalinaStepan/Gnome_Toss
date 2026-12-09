@@ -4,8 +4,8 @@ using UnityEngine.UI;
 
 public class MinePanelController : MonoBehaviour
 {
-    //ROZHRANÍ
-    [SerializeField] private TMP_Text statusText;
+    [SerializeField] private TMP_Text summary;
+
     private GameManager manager;
     private Button hireButton;
     private TMP_Text label;
@@ -21,18 +21,17 @@ public class MinePanelController : MonoBehaviour
     {
         hireButton.interactable = manager.CanHireMiner;
 
-        if (label != null)
-            label.text = manager.MineEmployees >= MineRules.MaxEmployees
-                ? "MAX WORKERS"
-                : $"HIRE\n{manager.MineHireCost} coins";
+        label.text = manager.MineEmployees >= MineRules.MaxEmployees
+            ? "Max workers"
+            : $"Hire miner · {manager.MineHireCost} coins";
 
-        if (statusText != null)
-            statusText.text =
-                $"Workers: {manager.MineEmployees}/{MineRules.MaxEmployees}\n" +
-                $"+{manager.MineTickIncome} coins / {MineRules.IncomeInterval}s";
+        summary.text = $"<b>Workers</b>  {manager.MineEmployees}/{MineRules.MaxEmployees}\n" +
+            $"<b>Income</b>  {manager.MineTickIncome} coins / {MineRules.IncomeInterval}s\n" +
+            $"Miners earn coins while you are away for up to {MineRules.OfflineCapHours} hours.";
+        if (manager.LastOfflineMineIncome > 0)
+            summary.text += $"\n<color=#FFD470>Earned while away  +{manager.LastOfflineMineIncome} coins</color>";
     }
 
-    //NÁKUP
     public void HireMiner()
     {
         manager.TryHireMiner();

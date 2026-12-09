@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Button))]
-public class ThrowButtonInput : MonoBehaviour, IPointerDownHandler
+public class ThrowButtonInput : MonoBehaviour, IPointerDownHandler, ISubmitHandler
 {
     //OVLÁDÁNÍ
     [SerializeField] private TreeGameController controller;
@@ -19,10 +19,14 @@ public class ThrowButtonInput : MonoBehaviour, IPointerDownHandler
         if (eventData.button != PointerEventData.InputButton.Left)
             return;
 
-        if (!button.IsActive() || !button.IsInteractable())
-            return;
+        SubmitThrow();
+    }
 
-        if (controller != null)
+    public void OnSubmit(BaseEventData eventData) => SubmitThrow();
+
+    private void SubmitThrow()
+    {
+        if (button.IsActive() && button.IsInteractable() && controller != null)
             controller.TryThrow();
     }
 }

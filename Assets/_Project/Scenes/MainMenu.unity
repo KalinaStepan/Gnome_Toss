@@ -299,7 +299,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
   m_AspectMode: 4
-  m_AspectRatio: 1.3333334
+  m_AspectRatio: 1.7777778
 --- !u!114 &126393514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -563,8 +563,8 @@ RectTransform:
   - {fileID: 690431907}
   m_Father: {fileID: 1827391049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.498, y: 0.473}
-  m_AnchorMax: {x: 0.75, y: 0.574}
+  m_AnchorMin: {x: 0.49, y: 0.465}
+  m_AnchorMax: {x: 0.76, y: 0.565}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -590,10 +590,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1, g: 0.90588236, b: 0.7058824, a: 1}
-    m_PressedColor: {r: 0.85490197, g: 0.6784314, b: 0.4627451, a: 1}
-    m_SelectedColor: {r: 1, g: 0.90588236, b: 0.7058824, a: 1}
-    m_DisabledColor: {r: 0.4509804, g: 0.4862745, b: 0.47058824, a: 0.88235295}
+    m_HighlightedColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+    m_PressedColor: {r: 0.77, g: 0.7, b: 0.56, a: 1}
+    m_SelectedColor: {r: 1, g: 0.87, b: 0.62, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.62, b: 0.6, a: 0.9}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -723,7 +723,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
-  m_FirstSelected: {fileID: 0}
+  m_FirstSelected: {fileID: 577770812}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
 --- !u!4 &579594016
@@ -808,7 +808,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92941177, b: 0.79607844, a: 1}
+  m_fontColor: {r: 0.96, g: 0.92, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -910,6 +910,8 @@ MonoBehaviour:
   data:
     coins: 0
     day: 1
+    lastScene: Hub
+    hubPanel:
     campaignVersion: 0
     campaignElapsed: 0
     campaignState: 0
@@ -1146,7 +1148,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92941177, b: 0.79607844, a: 1}
+  m_fontColor: {r: 0.96, g: 0.92, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1283,7 +1285,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92941177, b: 0.79607844, a: 1}
+  m_fontColor: {r: 0.96, g: 0.92, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1591,8 +1593,8 @@ RectTransform:
   - {fileID: 594115308}
   m_Father: {fileID: 1827391049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.498, y: 0.372}
-  m_AnchorMax: {x: 0.616, y: 0.444}
+  m_AnchorMin: {x: 0.49, y: 0.366}
+  m_AnchorMax: {x: 0.619, y: 0.445}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1618,10 +1620,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1, g: 0.90588236, b: 0.7058824, a: 1}
-    m_PressedColor: {r: 0.85490197, g: 0.6784314, b: 0.4627451, a: 1}
-    m_SelectedColor: {r: 1, g: 0.90588236, b: 0.7058824, a: 1}
-    m_DisabledColor: {r: 0.4509804, g: 0.4862745, b: 0.47058824, a: 0.88235295}
+    m_HighlightedColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+    m_PressedColor: {r: 0.77, g: 0.7, b: 0.56, a: 1}
+    m_SelectedColor: {r: 1, g: 0.87, b: 0.62, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.62, b: 0.6, a: 0.9}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1712,8 +1714,8 @@ RectTransform:
   - {fileID: 628107337}
   m_Father: {fileID: 1827391049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.632, y: 0.372}
-  m_AnchorMax: {x: 0.75, y: 0.444}
+  m_AnchorMin: {x: 0.631, y: 0.366}
+  m_AnchorMax: {x: 0.76, y: 0.445}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1739,10 +1741,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1, g: 0.90588236, b: 0.7058824, a: 1}
-    m_PressedColor: {r: 0.85490197, g: 0.6784314, b: 0.4627451, a: 1}
-    m_SelectedColor: {r: 1, g: 0.90588236, b: 0.7058824, a: 1}
-    m_DisabledColor: {r: 0.4509804, g: 0.4862745, b: 0.47058824, a: 0.88235295}
+    m_HighlightedColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+    m_PressedColor: {r: 0.77, g: 0.7, b: 0.56, a: 1}
+    m_SelectedColor: {r: 1, g: 0.87, b: 0.62, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.62, b: 0.6, a: 0.9}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1878,7 +1880,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92941177, b: 0.79607844, a: 1}
+  m_fontColor: {r: 0.96, g: 0.92, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1982,8 +1984,8 @@ RectTransform:
   - {fileID: 1224574743}
   m_Father: {fileID: 1827391049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.563, y: 0.267}
-  m_AnchorMax: {x: 0.685, y: 0.333}
+  m_AnchorMin: {x: 0.56, y: 0.27}
+  m_AnchorMax: {x: 0.69, y: 0.34}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2009,10 +2011,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 1, g: 0.90588236, b: 0.7058824, a: 1}
-    m_PressedColor: {r: 0.85490197, g: 0.6784314, b: 0.4627451, a: 1}
-    m_SelectedColor: {r: 1, g: 0.90588236, b: 0.7058824, a: 1}
-    m_DisabledColor: {r: 0.4509804, g: 0.4862745, b: 0.47058824, a: 0.88235295}
+    m_HighlightedColor: {r: 1, g: 0.94, b: 0.8, a: 1}
+    m_PressedColor: {r: 0.77, g: 0.7, b: 0.56, a: 1}
+    m_SelectedColor: {r: 1, g: 0.87, b: 0.62, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.62, b: 0.6, a: 0.9}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:

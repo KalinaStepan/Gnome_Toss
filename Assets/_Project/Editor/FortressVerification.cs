@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -214,12 +215,24 @@ public static class FortressVerification
                     Check(manager.Coins==0,"fresh test economy");
                     manager.Run.Advance(91-manager.Run.Elapsed);
                     Check(manager.Run.Battle.State==FortressBattleState.Fighting,"automatic attack");
-                    Find<PauseMenuController>().Pause();
+                    var pauseButton = GameObject.Find("PauseButton").GetComponent<Button>();
+                    pauseButton.Select();
+                    pauseButton.onClick.Invoke();
+                    Check(EventSystem.current.currentSelectedGameObject == GameObject.Find("ResumeButton"),
+                        "opening pause selects Resume");
+                    Check(!pauseButton.IsInteractable(), "pause blocks background navigation");
                     pausedElapsed=manager.Run.Elapsed;pausedHealth=manager.Run.Health;
                     waitUntil=EditorApplication.timeSinceStartup+.3;stage++;break;
                 case 1:
                     Check(Time.timeScale==0 && manager.Run.Elapsed==pausedElapsed && manager.Run.Health==pausedHealth,"pause freezes clock and battle");
-                    Find<PauseMenuController>().OpenSettings(); Find<PauseMenuController>().CloseSettings();Find<PauseMenuController>().Resume();
+                    var pauseMenu = Find<PauseMenuController>();
+                    pauseMenu.OpenSettings();
+                    Check(EventSystem.current.currentSelectedGameObject == GameObject.Find("MasterVolumeSlider"),
+                        "opening settings selects master volume");
+                    pauseMenu.CloseSettings();
+                    pauseMenu.Resume();
+                    Check(EventSystem.current.currentSelectedGameObject == GameObject.Find("PauseButton"),
+                        "resuming restores the gameplay selection");
                     Find<SceneReturnController>().ReturnToHub();stage++;break;
                 case 2:
                     if(SceneManager.GetActiveScene().name!="Hub") return;
@@ -248,6 +261,7 @@ public static class FortressVerification
                     UnityEngine.Object.DestroyImmediate(manager.gameObject);
                     manager=GameManager.EnsureInstance();
                     Check(Math.Abs(manager.Run.Elapsed-menuElapsed)<.001 && manager.GetFortressLevel(FortressUpgrade.Fortress)==2 && manager.ArcherCount==3 && manager.Run.Battle.Stats.Archers==2,"reload retains tiers, pending allocation and live defenders");
+                    menuElapsed = manager.Run.Elapsed;
                     waitUntil=EditorApplication.timeSinceStartup+.3;stage++;break;
                 case 5:
                     Check(manager.Run.Elapsed==menuElapsed,"MainMenu does not advance days");

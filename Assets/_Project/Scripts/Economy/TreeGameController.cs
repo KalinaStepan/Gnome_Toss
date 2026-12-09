@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 #if ENABLE_INPUT_SYSTEM
@@ -15,17 +16,19 @@ public class TreeGameController : MonoBehaviour
     [SerializeField] private Button powerUpgradeButton;
     [SerializeField] private Button criticalUpgradeButton;
     [SerializeField] private TreeThrowEffects throwEffects;
-
     private GameManager manager;
     private TMP_Text powerLabel;
     private TMP_Text criticalLabel;
+    private TMP_Text throwLabel;
     private float displayedTiming;
-
+    private int displayedCooldown = -1;
+    private bool restoreThrowSelection;
     private void Awake()
     {
         manager = GameManager.EnsureInstance();
         timingBar.SetValueWithoutNotify(manager.TreeTiming);
         displayedTiming = timingBar.normalizedValue;
+        throwLabel = throwButton.GetComponentInChildren<TMP_Text>();
 
         if (powerUpgradeButton != null)
             powerLabel = powerUpgradeButton.GetComponentInChildren<TMP_Text>();
@@ -33,45 +36,50 @@ public class TreeGameController : MonoBehaviour
         if (criticalUpgradeButton != null)
             criticalLabel = criticalUpgradeButton.GetComponentInChildren<TMP_Text>();
     }
-
-    //OVLÁDÁNÍ
     private void Update()
     {
 #if ENABLE_INPUT_SYSTEM
-        bool spacePressed = Keyboard.current != null
-            && Keyboard.current.spaceKey.wasPressedThisFrame;
+        bool spacePressed = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
 #else
         bool spacePressed = Input.GetKeyDown(KeyCode.Space);
 #endif
-
         if (spacePressed)
             TryThrow();
-
         throwButton.interactable = manager.CanThrow;
+        if (restoreThrowSelection && throwButton.IsInteractable())
+        {
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
+            {
+                throwButton.Select();
+            }
 
+            restoreThrowSelection = false;
+        }
+        int cooldown = Mathf.CeilToInt(manager.ThrowCooldownRemaining);
+        if (cooldown != displayedCooldown && throwLabel != null)
+        {
+            throwLabel.text = cooldown > 0 ? $"Ready in {cooldown}s" : "Throw";
+            displayedCooldown = cooldown;
+        }
+        int powerCost = TossUpgrades.GetPowerCost(manager.ThrowPowerLevel);
         bool canBuy = manager.Run.State == CampaignState.Active
             && Time.timeScale > 0;
-
         if (powerUpgradeButton != null)
             powerUpgradeButton.interactable =
-                canBuy && manager.Coins >= TossUpgrades.PowerCost;
-
+                canBuy && manager.ThrowPowerLevel < int.MaxValue && manager.Coins >= powerCost;
         if (criticalUpgradeButton != null)
             criticalUpgradeButton.interactable = canBuy
                 && !manager.HasCriticalUpgrade
                 && manager.Coins >= TossUpgrades.CriticalCost;
-
         if (powerLabel != null)
             powerLabel.text =
-                $"POWER LV {manager.ThrowPowerLevel}\n+2 reward | {TossUpgrades.PowerCost} coins";
-
+                $"Throw multiplier x{TossUpgrades.GetMultiplier(manager.ThrowPowerLevel):0.0}\n+0.2x | {powerCost} coins";
         if (criticalLabel != null)
             criticalLabel.text = manager.HasCriticalUpgrade
                 ? "CRITICAL UNLOCKED\n25% chance | x2 reward"
                 : $"CRITICAL | {TossUpgrades.CriticalCost} coins\n25% chance | x2 reward";
     }
 
-    //POHYB LIŠTY
     private void LateUpdate()
     {
         timingBar.SetValueWithoutNotify(manager.TreeTiming);
@@ -97,6 +105,8 @@ public class TreeGameController : MonoBehaviour
             message += $"\nPERFECT CHALLENGE: {manager.PerfectHits}/{GameManager.PerfectChallengeGoal}";
 
         ShowResult(message);
+        restoreThrowSelection = EventSystem.current != null
+            && EventSystem.current.currentSelectedGameObject == throwButton.gameObject;
         throwButton.interactable = false;
     }
 
@@ -107,7 +117,6 @@ public class TreeGameController : MonoBehaviour
             ? $"Power upgraded to level {manager.ThrowPowerLevel}!"
             : "Cannot buy power upgrade.");
     }
-
     public void BuyCritical()
     {
         ShowResult(manager.TryBuyCritical()
