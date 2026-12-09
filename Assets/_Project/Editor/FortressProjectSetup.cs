@@ -38,10 +38,7 @@ public static class FortressProjectSetup
                 var old = canvas.transform.Find("CampaignHUD");
                 if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
                 var root = Rect(canvas.transform,"CampaignHUD",0,0,1,1);
-                var header = Rect(root,"CampaignHeader",0,.95f,1,1);
-                var headerImage = header.gameObject.AddComponent<Image>();
-                headerImage.color = new Color(.08f,.1f,.13f,.96f); headerImage.raycastTarget = false;
-                var label = Label(header,"Overview","Day 1/5 | 10:00 | Next attack: 90s",.01f,0,.99f,1,24);
+                var label = UnifiedUIThemeSetup.AddCampaignHeader(root);
                 var end = Rect(root,"RunResult",0,0,1,1);
                 end.gameObject.AddComponent<Image>().color = new Color(.06f,.08f,.1f,.98f);
                 var message = Label(end,"Result","Run complete",.1f,.4f,.9f,.75f,40);
@@ -117,7 +114,6 @@ public static class FortressProjectSetup
         var controller = content.gameObject.AddComponent<FortressController>();
         var view = content.gameObject.AddComponent<FortressPlaceholderView>();
         Label(content,"Title","FORTRESS",0,.91f,1,1,40);
-        var coins = Label(content,"Coins","Coins",0,.83f,1,.9f);
         var status = Label(content,"Status","Prepare for battle",0,.73f,1,.83f);
         var health = Label(content,"Health","Fortress health",0,.65f,1,.73f);
         var field = Rect(content,"Battlefield",0,.24f,1,.64f);
@@ -133,7 +129,7 @@ public static class FortressProjectSetup
         start.gameObject.SetActive(false);
         Label(content,"Help","Defense continues in every gameplay scene. Upgrades apply to the next attack. Survive five days.",0,-.04f,1,.03f,21);
         view.Configure(field,log);
-        controller.Configure(status,health,coins,start,view,Find<SceneReturnController>());
+        controller.Configure(status,health,start,view);
         EditorSceneManager.SaveScene(scene);
     }
     private static void InstallHub()
@@ -145,7 +141,6 @@ public static class FortressProjectSetup
         var background = content.gameObject.AddComponent<Image>(); background.color = new Color(.12f,.15f,.18f);
         var ui = content.gameObject.AddComponent<FortressUpgradesPanel>();
         Label(content,"Title","FORTRESS UPGRADES",.02f,.88f,.98f,.99f,40);
-        var coins = Label(content,"Coins","Coins",.02f,.78f,.98f,.87f);
         var labels = new TMP_Text[3]; var buttons = new Button[3];
         for (int i = 0; i < 3; i++)
         {
@@ -157,7 +152,7 @@ public static class FortressProjectSetup
         var archers = Button(content,"MoreArchers","+ Archer",.02f,.18f,.19f,.27f);
         var warriors = Button(content,"MoreWarriors","+ Warrior",.81f,.18f,.98f,.27f);
         var feedback = Label(content,"Feedback","Upgrades and allocation apply to the next wave.",.02f,.015f,.98f,.13f,23);
-        ui.Configure(coins,feedback,labels,buttons,Find<HubNavigationController>());
+        ui.Configure(feedback,labels,buttons,Find<HubNavigationController>());
         ui.ConfigureAllocation(allocation,archers,warriors);
         EditorSceneManager.SaveScene(scene);
     }

@@ -299,7 +299,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
   m_AspectMode: 4
-  m_AspectRatio: 1.3333334
+  m_AspectRatio: 1.7777778
 --- !u!114 &126393514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -592,8 +592,8 @@ MonoBehaviour:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.94, b: 0.8, a: 1}
     m_PressedColor: {r: 0.77, g: 0.7, b: 0.56, a: 1}
-    m_SelectedColor: {r: 1, g: 0.83, b: 0.54, a: 1}
-    m_DisabledColor: {r: 0.62, g: 0.62, b: 0.62, a: 0.84}
+    m_SelectedColor: {r: 1, g: 0.87, b: 0.62, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.62, b: 0.6, a: 0.9}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -808,7 +808,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92941177, b: 0.79607844, a: 1}
+  m_fontColor: {r: 0.96, g: 0.92, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -910,6 +910,8 @@ MonoBehaviour:
   data:
     coins: 0
     day: 1
+    lastScene: Hub
+    hubPanel:
     campaignVersion: 0
     campaignElapsed: 0
     campaignState: 0
@@ -1146,7 +1148,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92941177, b: 0.79607844, a: 1}
+  m_fontColor: {r: 0.96, g: 0.92, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1283,7 +1285,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92941177, b: 0.79607844, a: 1}
+  m_fontColor: {r: 0.96, g: 0.92, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1620,8 +1622,8 @@ MonoBehaviour:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.94, b: 0.8, a: 1}
     m_PressedColor: {r: 0.77, g: 0.7, b: 0.56, a: 1}
-    m_SelectedColor: {r: 1, g: 0.83, b: 0.54, a: 1}
-    m_DisabledColor: {r: 0.62, g: 0.62, b: 0.62, a: 0.84}
+    m_SelectedColor: {r: 1, g: 0.87, b: 0.62, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.62, b: 0.6, a: 0.9}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1741,8 +1743,8 @@ MonoBehaviour:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.94, b: 0.8, a: 1}
     m_PressedColor: {r: 0.77, g: 0.7, b: 0.56, a: 1}
-    m_SelectedColor: {r: 1, g: 0.83, b: 0.54, a: 1}
-    m_DisabledColor: {r: 0.62, g: 0.62, b: 0.62, a: 0.84}
+    m_SelectedColor: {r: 1, g: 0.87, b: 0.62, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.62, b: 0.6, a: 0.9}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1878,7 +1880,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.92941177, b: 0.79607844, a: 1}
+  m_fontColor: {r: 0.96, g: 0.92, b: 0.85, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2011,8 +2013,8 @@ MonoBehaviour:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.94, b: 0.8, a: 1}
     m_PressedColor: {r: 0.77, g: 0.7, b: 0.56, a: 1}
-    m_SelectedColor: {r: 1, g: 0.83, b: 0.54, a: 1}
-    m_DisabledColor: {r: 0.62, g: 0.62, b: 0.62, a: 0.84}
+    m_SelectedColor: {r: 1, g: 0.87, b: 0.62, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.62, b: 0.6, a: 0.9}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:

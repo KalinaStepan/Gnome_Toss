@@ -12,44 +12,38 @@ public sealed class CampaignHUD : MonoBehaviour
     [SerializeField] private Button restart;
     [SerializeField] private AudioSource effects;
     [SerializeField] private AudioClip click;
-    [SerializeField] private bool showResources = true;
-    [SerializeField] private Image headerBackground;
-    private static readonly Color CalmHeaderColor = new Color(0.90f, 0.95f, 0.94f);
-    private static readonly Color WarningHeaderColor = new Color(1f, 0.85f, 0.58f);
-    private static readonly Color AttackHeaderColor = new Color(1f, 0.66f, 0.60f);
     private GameManager manager;
     private bool restarting;
     public void Configure(TMP_Text header, GameObject panel, TMP_Text message, Button button, AudioSource source, AudioClip clip)
     { overview = header; endPanel = panel; result = message; restart = button; effects = source; click = clip; }
+
+    public void ConfigureHeader(TMP_Text header) => overview = header;
+
     private void Awake()
     {
         manager = GameManager.EnsureInstance();
-        if (headerBackground == null)
-        {
-            var header = transform.Find("CampaignHeader");
-            if (header != null) headerBackground = header.GetComponent<Image>();
-        }
         restart.onClick.AddListener(Restart);
     }
     private void Update()
     {
         var run = manager.Run;
         int seconds = Mathf.CeilToInt((float)run.DayRemaining);
-        string attack = run.Battle.State == FortressBattleState.Fighting
-            ? $"<color=#FCA5A5><b>UNDER ATTACK - Wave {run.Battle.Wave}/{FortressRules.MaxWave}</b></color>"
-            : run.NextWaveIn < 0
-                ? "All waves cleared"
-                : $"Next attack: {Mathf.CeilToInt((float)run.NextWaveIn)}s";
-        string dayAndAttack = $"Day {run.Day}/{CampaignRules.Days}  |  {seconds / 60:00}:{seconds % 60:00}  |  {attack}";
-        overview.text = showResources
-            ? $"{dayAndAttack}\nWalls {Mathf.CeilToInt(run.WallHealth)}  ·  Fortress {Mathf.CeilToInt(run.Health)}  ·  <color=#FFD470><b>Coins {manager.Coins}</b></color>"
-            : dayAndAttack;
+        var battle = run.Battle;
+        var stats = battle.State == FortressBattleState.Fighting ? battle.Stats : run.Stats;
+        string attack;
+        if (battle.State == FortressBattleState.Fighting)
+            attack = $"<color=#FFADA0><b>Wave {battle.Wave}/{FortressRules.MaxWave} attacking</b></color>";
+        else if (run.NextWaveIn < 0)
+            attack = "All waves cleared";
+        else
+        {
+            string countdown = $"Next attack in {Mathf.CeilToInt((float)run.NextWaveIn)}s";
+            attack = run.NextWaveIn <= 30 ? $"<color=#FFD470>{countdown}</color>" : countdown;
+        }
 
-        bool fighting = run.Battle.State == FortressBattleState.Fighting;
-        bool warning = !fighting && run.NextWaveIn >= 0 && run.NextWaveIn <= 30;
-        overview.color = fighting ? new Color(1f, 0.88f, 0.86f) : warning ? new Color(1f, 0.93f, 0.72f) : new Color(0.96f, 0.92f, 0.85f);
-        if (headerBackground != null)
-            headerBackground.color = fighting ? AttackHeaderColor : warning ? WarningHeaderColor : CalmHeaderColor;
+        overview.text = $"<b>Day {run.Day}/{CampaignRules.Days}</b>  ·  {seconds / 60:00}:{seconds % 60:00}  ·  {attack}\n" +
+            $"<color=#FFD470><b>{manager.Coins} coins</b></color>  ·  Walls {Mathf.CeilToInt(run.WallHealth)}/{stats.WallHealth:0}" +
+            $"  ·  Fortress {Mathf.CeilToInt(run.Health)}/{stats.Health:0}";
         bool ended = run.State != CampaignState.Active;
         endPanel.SetActive(ended);
         if (ended)

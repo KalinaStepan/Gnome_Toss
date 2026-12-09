@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 public sealed class FortressUpgradesPanel : MonoBehaviour
 {
-    [SerializeField] private TMP_Text balance;
     [SerializeField] private TMP_Text feedback;
     [SerializeField] private TMP_Text[] descriptions;
     [SerializeField] private Button[] buyButtons;
@@ -15,8 +14,8 @@ public sealed class FortressUpgradesPanel : MonoBehaviour
     [SerializeField] private Button moreWarriors;
     private GameManager manager;
     private UnityAction[] handlers;
-    public void Configure(TMP_Text coins, TMP_Text message, TMP_Text[] labels, Button[] buttons, HubNavigationController nav)
-    { balance = coins; feedback = message; descriptions = labels; buyButtons = buttons; navigation = nav; }
+    public void Configure(TMP_Text message, TMP_Text[] labels, Button[] buttons, HubNavigationController nav)
+    { feedback = message; descriptions = labels; buyButtons = buttons; navigation = nav; }
     public void ConfigureAllocation(TMP_Text label, Button archers, Button warriors)
     { allocation = label; moreArchers = archers; moreWarriors = warriors; }
     private void Awake()
@@ -52,7 +51,6 @@ public sealed class FortressUpgradesPanel : MonoBehaviour
     }
     private void Refresh()
     {
-        balance.text = $"Coins: {manager.Coins}";
         allocation.text = $"NEXT WAVE: {manager.ArcherCount} Archers / {manager.DefenderCapacity-manager.ArcherCount} Warriors\nShared capacity: {manager.DefenderCapacity}. Reassign defenders for free.";
         moreArchers.interactable = manager.Run.State == CampaignState.Active && manager.ArcherCount < manager.DefenderCapacity;
         moreWarriors.interactable = manager.Run.State == CampaignState.Active && manager.ArcherCount > 0;
